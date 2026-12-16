@@ -1,0 +1,21 @@
+name: Keep Supabase awake
+
+# Supabase free-tier projects pause after about a week without API activity.
+# This workflow pings the health endpoint twice a week so the social
+# project (and any examiner marking window) never hits a paused database.
+# The anon key is a publishable key already shipped in the web bundle.
+
+on:
+  schedule:
+    - cron: '0 3 * * 1,4'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase health endpoint
+        run: |
+          curl -fsS "https://uurheiyfsknyuzzvbjds.supabase.co/auth/v1/health" \
+            -H "apikey: sb_publishable_fLfMyaLG2gQp7eh7orN7oA_IIKmH99Z" \
+            -H "Authorization: Bearer sb_publishable_fLfMyaLG2gQp7eh7orN7oA_IIKmH99Z"
