@@ -16,6 +16,7 @@ import {
   setShareProgress,
   setAdvisorOptIn,
   setSubjects,
+  touchPresence,
   getMyAdvisorEligibility,
   getMyComments,
 } from './lib/api'
@@ -30,10 +31,11 @@ import { Subjects } from './pages/Subjects'
 import { Subject } from './pages/Subject'
 import { Leaderboard } from './pages/Leaderboard'
 import { Advisor } from './pages/Advisor'
+import { Admin } from './pages/Admin'
 import { Settings } from './pages/Settings'
 
 interface RouteState {
-  name: 'dashboard' | 'my-ia' | 'subjects' | 'subject' | 'leaderboard' | 'advisor' | 'settings'
+  name: 'dashboard' | 'my-ia' | 'subjects' | 'subject' | 'leaderboard' | 'advisor' | 'settings' | 'admin'
   subject: string | null
   tab: string | null
 }
@@ -48,6 +50,7 @@ function parseRoute(): RouteState {
   if (parts[0] === 'leaderboard') return { name: 'leaderboard', subject: null, tab: null }
   if (parts[0] === 'advisor') return { name: 'advisor', subject: null, tab: null }
   if (parts[0] === 'settings') return { name: 'settings', subject: null, tab: null }
+  if (parts[0] === 'admin') return { name: 'admin', subject: null, tab: null }
   return { name: 'dashboard', subject: null, tab: null }
 }
 
@@ -154,6 +157,23 @@ export function App() {
     }
   }, [session, route.name])
 
+  useEffect(() => {
+    if (!session) return
+    const beat = () => {
+      touchPresence().catch(() => {})
+    }
+    beat()
+    const timer = window.setInterval(beat, 30000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') beat()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [session])
+
   async function mutate(action: () => Promise<AppState>) {
     setBusy(true)
     setError(null)
@@ -220,6 +240,7 @@ export function App() {
       displayName={displayName}
       email={session?.user?.email}
       isAdvisor={state.profile.is_advisor}
+      isSuperadmin={state.profile.is_superadmin}
       advisorEligible={advisorEligible}
       advisorSubject={state.profile.advisor_subject}
       currentNav={route.name === 'subject' ? 'subjects' : route.name}
@@ -241,6 +262,8 @@ export function App() {
         <Advisor state={state} advisorEligible={advisorEligible} />
       ) : route.name === 'settings' ? (
         <Settings state={state} actions={actions} email={session?.user?.email} advisorEligible={advisorEligible} />
+      ) : route.name === 'admin' && state.profile.is_superadmin ? (
+        <Admin />
       ) : (
         <Dashboard state={state} actions={actions} busy={busy} error={error} />
       )}

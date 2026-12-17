@@ -7,6 +7,7 @@ import {
   DashboardIcon,
   LayersIcon,
   MenuIcon,
+  SlidersIcon,
   TrophyIcon,
   UsersIcon,
 } from './icons'
@@ -15,6 +16,7 @@ interface Props {
   displayName: string
   email?: string
   isAdvisor: boolean
+  isSuperadmin?: boolean
   advisorEligible?: boolean
   advisorSubject: string
   currentNav?: string
@@ -38,6 +40,7 @@ export function Shell({
   displayName,
   email,
   isAdvisor,
+  isSuperadmin = false,
   advisorEligible,
   advisorSubject,
   currentNav,
@@ -59,9 +62,13 @@ export function Shell({
   useEffect(() => {
     setMenuOpen(false)
   }, [currentNav])
-  const roleLabel = isAdvisor ? 'Advisor' : t('role.student')
-  const profileName = isAdvisor ? 'Advisor' : displayName
-  const advisorArea = isAdvisor || !!advisorEligible
+  const roleLabel = isSuperadmin
+    ? t('advisor.superadmin')
+    : isAdvisor
+      ? 'Advisor'
+      : t('role.student')
+  const profileName = isAdvisor || isSuperadmin ? 'Advisor' : displayName
+  const advisorArea = isAdvisor || isSuperadmin || !!advisorEligible
   const detail = isAdvisor
     ? advisorSubject || undefined
     : undefined
@@ -111,6 +118,16 @@ export function Shell({
               ) : null}
             </a>
           ))}
+          {isSuperadmin ? (
+            <a
+              className="nav-link"
+              href="#/admin"
+              data-nav="admin"
+              aria-current={currentNav === 'admin' ? 'page' : undefined}
+            >
+              <SlidersIcon /> {t('nav.admin')}
+            </a>
+          ) : null}
         </nav>
         <div className="sidebar-foot">
           <ProfileMenu

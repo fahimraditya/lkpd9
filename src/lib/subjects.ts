@@ -105,8 +105,8 @@ export const SUBJECT_BACKGROUNDS: Record<string, SubjectBackground> = {
   Biology: {
     image:
       '/subjects/biology.jpg',
-    credit: 'Rawpixel · CC0',
-    pos: 'center 44%',
+    credit: 'Matthew T Rader · Wikimedia Commons (CC BY-SA 4.0)',
+    pos: 'center 48%',
   },
   Chemistry: {
     image:
@@ -174,6 +174,21 @@ export const SUBJECT_EXAMPLE_RQS: Record<string, string[]> = {
     'Sejauh mana fungsi eksponensial memodelkan pertumbuhan bakteri pada kultur laboratorium?',
     'Sejauh mana turunan fungsi kuadrat menentukan titik maksimum keuntungan pada model biaya produksi?',
   ],
+}
+
+// Advisors listed per subject in Call My Advisor (display data; live
+// activation still comes from the database allowlist + advisor opt-in).
+export const SUBJECT_ADVISORS: Record<string, string[]> = {
+  'Business Management': ['Alvin Kurnipomea M', 'Fahim Raditya'],
+  History: ['Rayhan Dzaky N.P'],
+  'Global Politics': ['Ello Eratus P'],
+  Philosophy: ['Arka Jebran N'],
+  Physics: ['Mikail Abimanyu Kenzie', 'Putu Gavin A.S'],
+  Biology: ['Yudhistira Dwi H', 'Arka Jebran N'],
+  Chemistry: ['Toby Uriel V.S'],
+  'Computer Science': ['Fahim Raditya', 'Rayhan Dzaky N.P'],
+  'Math AI': ['M. Ammar Amani'],
+  'Math AA': ['Fahim Raditya', 'Gilbert Tan'],
 }
 
 // Exactly 4 subjects, at least one from each of Groups 3, 4 and 5.

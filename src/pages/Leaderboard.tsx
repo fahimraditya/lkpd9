@@ -211,9 +211,6 @@ export function Leaderboard() {
     ).map((row, i) => progressEntry(row, i, t))
   }, [category, advisors, active, progress, subjectFilter, sortKey, t])
 
-  const podium = entries.slice(0, 3)
-  const rest = entries.slice(3)
-
   return (
     <>
       <header className="page-head">
@@ -359,70 +356,19 @@ export function Leaderboard() {
         )
       ) : (
         <>
-          {podium.length > 0 ? (
-            <div className="podium-grid" aria-label="Tiga teratas">
-              {podium.map((entry, i) => (
-                <article
+          <ol className="lb-rows" aria-label="Peringkat leaderboard">
+            {entries.map((entry, i) => {
+              const rank = i + 1
+              return (
+                <li
                   key={entry.key}
-                  className="podium-card"
-                  data-rank={i + 1}
+                  className={`lb-row${rank <= 3 ? ` is-rank-${rank}` : ''}`}
                 >
                   <span
-                    className={`rank-badge podium-rank${i === 0 ? ' is-1' : ''}`}
-                    aria-label={`Peringkat ${i + 1}`}
+                    className="rank-badge lb-rank"
+                    aria-label={`Peringkat ${rank}`}
                   >
-                    {i + 1}
-                  </span>
-                  <span className="avatar podium-avatar" aria-hidden="true">
-                    {initials(entry.name)}
-                  </span>
-                  <p className="entity-name">{entry.name}</p>
-                  {entry.chips.length > 0 ? (
-                    <span className="chip-row podium-chips">
-                      {entry.chips.slice(0, 3).map((name) => (
-                        <span key={name} className="subject-chip">
-                          {name}
-                        </span>
-                      ))}
-                      {entry.chips.length > 3 ? (
-                        <span className="subject-chip">
-                          +{entry.chips.length - 3}
-                        </span>
-                      ) : null}
-                    </span>
-                  ) : null}
-                  <p className="podium-metric">
-                    {entry.metric}
-                    <span className="podium-metric-label">
-                      {' '}
-                      {t(entry.metricLabel)}
-                    </span>
-                  </p>
-                  <span
-                    className="progress-track"
-                    role="img"
-                    aria-label={`Progres ${entry.overall}%`}
-                  >
-                    <span
-                      className="progress-fill"
-                      style={{ width: `${entry.overall}%` }}
-                    />
-                  </span>
-                  <p className="hint">{entry.detail}</p>
-                </article>
-              ))}
-            </div>
-          ) : null}
-
-          {rest.length > 0 ? (
-            <ul className="entity-list" aria-label="Peringkat berikutnya">
-              {rest.map((entry, i) => (
-                <li key={entry.key} className="entity-card">
-                  <span
-                    className="rank-badge"
-                    aria-label={`Peringkat ${i + 4}`}
-                  >
-                    {i + 4}
+                    {rank}
                   </span>
                   <span className="avatar" aria-hidden="true">
                     {initials(entry.name)}
@@ -445,17 +391,29 @@ export function Leaderboard() {
                     ) : null}
                     <p className="hint">{entry.detail}</p>
                   </div>
-                  <span className="row-metric">
-                    <strong>
-                      {entry.metric}
-                      {entry.metricLabel === 'lb.metricPercent' ? '%' : ''}
-                    </strong>
-                    <span className="hint">{t(entry.metricLabel)}</span>
+                  <span className="lb-row-side">
+                    <span className="row-metric">
+                      <strong>
+                        {entry.metric}
+                        {entry.metricLabel === 'lb.metricPercent' ? '%' : ''}
+                      </strong>
+                      <span className="hint">{t(entry.metricLabel)}</span>
+                    </span>
+                    <span
+                      className="progress-track"
+                      role="img"
+                      aria-label={`Progres ${entry.overall}%`}
+                    >
+                      <span
+                        className="progress-fill"
+                        style={{ width: `${entry.overall}%` }}
+                      />
+                    </span>
                   </span>
                 </li>
-              ))}
-            </ul>
-          ) : null}
+              )
+            })}
+          </ol>
         </>
       )}
     </>

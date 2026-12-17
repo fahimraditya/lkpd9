@@ -8,8 +8,12 @@ export interface Profile {
   onboarding_completed: boolean
   share_progress: boolean
   is_advisor: boolean
+  is_superadmin: boolean
   advisor_bio: string
   advisor_subject: string
+  advisor_subjects: string[]
+  last_seen_at: string | null
+  showcase_subjects: string[]
 }
 
 export interface FrameworkItem {
@@ -154,9 +158,30 @@ export interface AdvisorSummary {
   display_name: string
   bio: string
   subject: string
+  subjects: string[]
+  showcase_subjects: string[]
+  last_seen_at: string | null
+  online: boolean
   overall: number
 }
 
+export interface Consultation {
+  id: string
+  advisor_id: string | null
+  mentee_id: string
+  mentee_name: string
+  advisor_name: string
+  subject: string
+  topic: string | null
+  message: string
+  status: 'open' | 'answered' | 'closed'
+  reply_count: number
+  replies: AdvisorMessage[]
+  created_at: string
+  updated_at: string
+}
+
+/** @deprecated Legacy application shape; consultations replaced it. */
 export interface AdvisorRequest {
   id: string
   advisor_id: string
@@ -164,6 +189,7 @@ export interface AdvisorRequest {
   advisor_name: string
   mentee_name: string
   message: string
+  topic: string | null
   status: 'pending' | 'accepted' | 'rejected'
   created_at: string
 }
@@ -174,6 +200,48 @@ export interface AdvisorMessage {
   sender_name: string
   body: string
   created_at: string
+}
+
+export interface ShowcaseSlot {
+  id: string
+  advisor_id: string
+  advisor_name: string
+  subject: string
+  slot: 'utama' | 'backup1' | 'backup2'
+  rq_title: string
+  intro_summary: string | null
+  theory_summary: string | null
+  formula_summary: string | null
+  methods_summary: string | null
+  sources_summary: string | null
+  appendix_summary: string | null
+  storage_path: string | null
+  file_name: string | null
+  file_size: number | null
+  published: boolean
+  updated_at: string
+}
+
+export interface ShowcaseView extends StudentState {
+  showcase: ShowcaseSlot
+}
+
+export interface AppEraInfo {
+  era: 'drafting' | 'supervisor' | 'golden'
+  era_ends_at: string | null
+  updated_at: string | null
+}
+
+export interface AdminProfile {
+  user_id: string
+  display_name: string
+  email: string
+  is_advisor: boolean
+  is_superadmin: boolean
+  subjects: string[]
+  last_seen_at: string | null
+  online: boolean
+  published_count: number
 }
 
 export interface AdvisorStudent {

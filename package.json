@@ -12,10 +12,13 @@
     "test:render": "bun scripts/check-myia-render.tsx",
     "test:onboarding": "bun scripts/check-onboarding.tsx",
     "test:settings": "bun scripts/check-settings.tsx",
-    "test:leaderboard": "bun scripts/check-leaderboard.tsx"
+    "test:leaderboard": "bun scripts/check-leaderboard.tsx",
+    "admin:supabase": "bun scripts/supabase-admin.ts"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@supabase/supabase-js": "^2.120.0",
+    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

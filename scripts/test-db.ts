@@ -41,10 +41,24 @@ const migration10 = readFileSync(
   new URL('../supabase/migrations/20261215000900_activity_7d.sql', import.meta.url),
   'utf8',
 )
+const migration11 = readFileSync(
+  new URL('../supabase/migrations/20261215001000_client_applications.sql', import.meta.url),
+  'utf8',
+)
+const migration12 = readFileSync(
+  new URL('../supabase/migrations/20261215001100_advisor_platform.sql', import.meta.url),
+  'utf8',
+)
+const migration13 = readFileSync(
+  new URL('../supabase/migrations/20261215001200_showcase_era_admin.sql', import.meta.url),
+  'utf8',
+)
 
 const db = new PGlite()
 const USER_A = '11111111-1111-4111-8111-111111111111'
 const USER_B = '22222222-2222-4222-8222-222222222222'
+const USER_C = '33333333-3333-4333-8333-333333333333'
+const USER_D = '44444444-4444-4444-8444-444444444444'
 
 let passed = 0
 
@@ -100,7 +114,9 @@ await db.exec(`
   create role authenticated nologin;
   insert into auth.users (id, email, raw_user_meta_data) values
     ('${USER_A}', 'alya@contoh.test', '{"full_name":"Alya Rahma"}'),
-    ('${USER_B}', 'budi@contoh.test', '{"full_name":"Budi Santoso"}');
+    ('${USER_B}', 'budi@contoh.test', '{"full_name":"Budi Santoso"}'),
+    ('${USER_C}', 'fahimraditya99@gmail.com', '{"full_name":"Super Admin"}'),
+    ('${USER_D}', 'dewi@contoh.test', '{"full_name":"Dewi Lestari"}');
 `)
 
 await db.exec(migration1)
@@ -113,6 +129,9 @@ await db.exec(migration7)
 await db.exec(migration8)
 await db.exec(migration9)
 await db.exec(migration10)
+await db.exec(migration11)
+await db.exec(migration12)
+await db.exec(migration13)
 
 // Authentication and onboarding ------------------------------------------------
 
@@ -401,7 +420,10 @@ const advisorOff = await callAs<{ profile: any }>(USER_A, 'set_advisor_opt_in', 
 assert(advisorOff.profile.is_advisor === false, 'advisor toggle turns off')
 assert(advisorOff.profile.advisor_bio === '', 'turning advisor off clears the bio')
 const emptyAdvisors = await callAs<any[]>(USER_B, 'get_advisors')
-assert(emptyAdvisors.length === 0, 'opted-out advisor leaves the list')
+assert(
+  emptyAdvisors.length === 1 && emptyAdvisors[0].display_name === 'Alya Rahma',
+  'allowlisted advisor stays listed after opt-out (auto-active)',
+)
 
 // Direct table access and anonymous calls are denied -------------------------
 
@@ -502,8 +524,8 @@ assert(students[0].user_id === USER_A, 'advisor sees the matching student')
 assert(students[0].open_comments === 0, 'student starts with no open comments')
 
 await expectFailure(
-  () => callAs(USER_A, 'get_advisor_students'),
-  'Hanya advisor',
+  () => callAs(USER_D, 'get_advisor_students'),
+  'terpilih',
 )
 
 const studentView = await callAs<any>(USER_B, 'get_student_workspace', [USER_A])
@@ -518,7 +540,7 @@ await expectFailure(
 
 const commentItemId = allDone.workspace.sections[0].items[0].id
 await expectFailure(
-  () => callAs(USER_A, 'add_item_comment', [commentItemId, 'Halo']),
+  () => callAs(USER_D, 'add_item_comment', [commentItemId, 'Halo']),
   'Hanya advisor',
 )
 await expectFailure(
@@ -542,7 +564,7 @@ const studentsAfterComment = await callAs<any[]>(USER_B, 'get_advisor_students')
 assert(studentsAfterComment[0].open_comments === 1, 'open comment count is tracked')
 
 await expectFailure(
-  () => callAs(USER_A, 'set_comment_resolved', [commented[0].id, true]),
+  () => callAs(USER_D, 'set_comment_resolved', [commented[0].id, true]),
   'Hanya advisor',
 )
 
@@ -593,6 +615,22 @@ const pendingForA = bRequests.find(
   (r) => r.advisor_id === USER_A && r.status === 'pending',
 )
 assert(!!pendingForA, 'request to advisor A is pending')
+
+await callAs(USER_B, 'request_advisor', [
+  USER_A,
+  'Saya ingin dibimbing untuk topik ini.',
+  'Media sosial dan identitas remaja',
+])
+const bRequestsTopic = await callAs<any[]>(USER_B, 'get_my_advisor_requests')
+assert(
+  bRequestsTopic.some((r) => r.topic === 'Media sosial dan identitas remaja'),
+  'my requests expose the application topic',
+)
+const inboxA = await callAs<any[]>(USER_A, 'get_advisor_inbox')
+assert(
+  inboxA.some((r) => r.topic === 'Media sosial dan identitas remaja'),
+  'advisor inbox exposes the application topic',
+)
 await callAs(USER_A, 'respond_advisor_request', [pendingForA.id, 'accepted'])
 
 const topAdvisors = await callAs<any[]>(USER_A, 'get_top_advisors', [null])
@@ -648,6 +686,185 @@ assert(
 assert(
   activity.reduce((sum, d) => sum + d.count, 0) > 0,
   'activity counts todays work',
+)
+
+// Advisor platform v2: superadmin, auto-activation, presence, consultations,
+// showcase publishing.
+
+// Superadmin is recognised purely by the verified Google email.
+await callAs(USER_C, 'complete_onboarding', ['Super Admin'])
+const superState = await callAs<{ profile: any }>(USER_C, 'get_my_state')
+assert(superState.profile.is_superadmin === true, 'superadmin email flags the account')
+const plainState = await callAs<{ profile: any }>(USER_B, 'get_my_state')
+assert(plainState.profile.is_superadmin === false, 'normal account is not superadmin')
+
+const superStudents = await callAs<any[]>(USER_C, 'get_advisor_students')
+assert(
+  superStudents.some((s) => s.user_id === USER_A),
+  'superadmin lists students from every subject',
+)
+const superView = await callAs<any>(USER_C, 'get_student_workspace', [USER_A])
+assert(superView.workspace.sections.length === 4, 'superadmin opens any student workspace')
+
+// Auto-activation: an allowlisted account becomes advisor on state load,
+// with no opt-in call.
+await callAs(USER_D, 'complete_onboarding', ['Dewi Lestari'])
+await db.exec('reset role')
+await db.exec(
+  "insert into private.advisor_allowlist (email) values ('dewi@contoh.test')",
+)
+const autoState = await callAs<{ profile: any }>(USER_D, 'get_my_state')
+assert(autoState.profile.is_advisor === true, 'allowlisted account auto-activates as advisor')
+
+// Presence heartbeat stamps last_seen_at and flips the online flag.
+await callAs(USER_A, 'touch_presence')
+const touchedA = await callAs<{ profile: any }>(USER_A, 'get_my_state')
+assert(!!touchedA.profile.last_seen_at, 'touch_presence stamps last_seen_at')
+const directory = await callAs<any[]>(USER_B, 'get_advisors')
+const alyaCard = directory.find((a) => a.display_name === 'Alya Rahma')
+assert(!!alyaCard, 'advisor directory includes Alya')
+assert(alyaCard.online === true, 'fresh heartbeat reads online')
+
+// Consultation: student opens a subject thread, any advisor of that subject
+// can see and reply, student can close it.
+await db.exec('reset role')
+await db.exec(
+  "insert into private.advisor_allowlist (email) values ('budi@contoh.test') on conflict do nothing",
+)
+await callAs(USER_B, 'set_advisor_opt_in', [true, 'Siap review', 'History'])
+await callAs(USER_B, 'set_subjects', [
+  ['History', 'Biology', 'Chemistry', 'Math AA'],
+])
+
+const consultation = await callAs<any>(USER_A, 'create_consultation', [
+  'History',
+  'Bimbingan RQ',
+  'RQ saya masih terlalu luas, bagaimana mempersempitnya?',
+])
+assert(consultation.status === 'open', 'consultation starts open')
+assert(consultation.subject === 'History', 'consultation carries its subject')
+
+const advisorInbox = await callAs<any[]>(USER_B, 'list_advisor_consultations')
+assert(
+  advisorInbox.some((c) => c.id === consultation.id),
+  'subject advisor sees the consultation',
+)
+await expectFailure(
+  () => callAs(USER_D, 'get_consultation', [consultation.id]),
+  'tidak ditemukan',
+)
+
+const answered = await callAs<any>(USER_B, 'reply_consultation', [
+  consultation.id,
+  'Batasi variabel X dan konteksnya.',
+])
+assert(answered.status === 'answered', 'advisor reply marks the consultation answered')
+assert(answered.replies.length === 1, 'consultation thread carries the reply')
+
+const closed = await callAs<any>(USER_A, 'close_consultation', [consultation.id])
+assert(closed.status === 'closed', 'student can close the consultation')
+await expectFailure(
+  () => callAs(USER_B, 'reply_consultation', [consultation.id, 'Masih bisa?']),
+  'ditutup',
+)
+
+// Showcase slots: a file + RQ title are required to publish; students read
+// published slots, superadmin reads even unpublished ones.
+await expectFailure(
+  () => callAs(USER_A, 'get_advisor_showcase', [USER_B, 'History', 'utama']),
+  'belum ditampilkan',
+)
+await callAs(USER_B, 'register_showcase_file', [
+  'History',
+  'utama',
+  'drafting-history-utama.pdf',
+  204800,
+])
+await callAs(USER_B, 'save_showcase_summary', [
+  'History',
+  'utama',
+  'RQ Utama History',
+  'Intro singkat',
+  'Teori tema',
+  'f = ma',
+  'Alat dan metode',
+  'Sumber A',
+  'Appendix rencana',
+])
+await callAs(USER_B, 'set_showcase_published', ['History', 'utama', true])
+const showcase = await callAs<any>(USER_A, 'get_advisor_showcase', [
+  USER_B,
+  'History',
+  'utama',
+])
+assert(showcase.workspace.sections.length === 4, 'published showcase exposes the IA sections')
+assert(
+  showcase.showcase.rq_title === 'RQ Utama History',
+  'showcase summary travels with the slot',
+)
+await callAs(USER_B, 'save_showcase_summary', [
+  'History',
+  'backup1',
+  'RQ Cadangan History',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+])
+await expectFailure(
+  () => callAs(USER_B, 'set_showcase_published', ['History', 'backup1', true]),
+  'Unggah PDF',
+)
+await callAs(USER_B, 'set_showcase_published', ['History', 'utama', false])
+await expectFailure(
+  () => callAs(USER_A, 'get_advisor_showcase', [USER_B, 'History', 'utama']),
+  'belum ditampilkan',
+)
+const superShowcase = await callAs<any>(USER_C, 'get_advisor_showcase', [
+  USER_B,
+  'History',
+  'utama',
+])
+assert(
+  superShowcase.workspace.sections.length === 4,
+  'superadmin reads a showcase even while unpublished',
+)
+
+// Era configuration: everyone reads it, only superadmin sets it.
+const era0 = await callAs<any>(USER_A, 'get_app_era')
+assert(era0.era === 'drafting', 'default era is drafting')
+await expectFailure(
+  () => callAs(USER_B, 'set_app_era', ['supervisor', '2026-09-01']),
+  'superadmin',
+)
+const era1 = await callAs<any>(USER_C, 'set_app_era', [
+  'supervisor',
+  '2026-09-01',
+])
+assert(era1.era === 'supervisor', 'superadmin switches the global era')
+await callAs(USER_C, 'set_app_era', ['drafting', '2026-07-02'])
+
+// Superadmin profile management: list everyone, assign advisor subjects.
+await expectFailure(
+  () => callAs(USER_A, 'list_profiles_admin'),
+  'superadmin',
+)
+const profilesAdmin = await callAs<any[]>(USER_C, 'list_profiles_admin')
+assert(
+  profilesAdmin.some((p) => p.display_name === 'Dewi Lestari'),
+  'superadmin lists every profile',
+)
+await callAs(USER_C, 'set_advisor_subjects_admin', [
+  USER_D,
+  ['History', 'Physics'],
+])
+const profilesAfter = await callAs<any[]>(USER_C, 'list_profiles_admin')
+const dewi = profilesAfter.find((p) => p.display_name === 'Dewi Lestari')
+assert(
+  dewi.subjects.includes('History') && dewi.subjects.includes('Physics'),
+  'superadmin assigns multiple advisor subjects',
 )
 
 await db.close()

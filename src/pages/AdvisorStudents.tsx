@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react'
 import {
   getAdvisorStudents,
+  listAdvisorConsultations,
+  getConsultation,
+  replyConsultation,
   getStudentWorkspace,
   addItemComment,
   setCommentResolved,
 } from '../lib/api'
 import { initials } from '../lib/format'
 import { useLang, type StrKey } from '../lib/lang'
-import type { AdvisorStudent, ItemComment, StudentState } from '../lib/types'
+import type {
+  Consultation,
+  AdvisorStudent,
+  ItemComment,
+  StudentState,
+} from '../lib/types'
 import { UsersIcon } from '../components/icons'
 
 // Clients who need attention first: most open comments, then most recent.
@@ -28,6 +36,9 @@ function errorMessage(error: unknown): string {
 export function AdvisorStudents() {
   const { t } = useLang()
   const [students, setStudents] = useState<AdvisorStudent[]>([])
+  const [consults, setConsults] = useState<Consultation[]>([])
+  const [selected, setSelected] = useState<Consultation | null>(null)
+  const [draft, setDraft] = useState('')
   const [view, setView] = useState<StudentState | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -44,6 +55,11 @@ export function AdvisorStudents() {
       .finally(() => {
         if (active) setLoading(false)
       })
+    listAdvisorConsultations()
+      .then((list) => {
+        if (active) setConsults(list)
+      })
+      .catch(() => {})
     return () => {
       active = false
     }
@@ -68,6 +84,35 @@ export function AdvisorStudents() {
     }
   }
 
+  async function openConsult(consultation: Consultation) {
+    try {
+      setSelected(await getConsultation(consultation.id))
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  async function sendReply(event: React.FormEvent) {
+    event.preventDefault()
+    if (!selected || !draft.trim()) return
+    try {
+      const updated = await replyConsultation(selected.id, draft.trim())
+      setSelected(updated)
+      setDraft('')
+      setConsults((current) =>
+        current.map((c) => (c.id === updated.id ? updated : c)),
+      )
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  function consultStatusLabel(status: string): string {
+    if (status === 'answered') return t('consult.statusAnswered')
+    if (status === 'closed') return t('consult.statusClosed')
+    return t('consult.statusOpen')
+  }
+
   async function resolve(commentId: string, resolved: boolean) {
     try {
       const comments = await setCommentResolved(commentId, resolved)
@@ -82,6 +127,75 @@ export function AdvisorStudents() {
   return (
     <>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2>{t('consult.tabInbox')}</h2>
+        {consults.length === 0 ? (
+          <div className="empty-row">
+            <span className="setting-icon" aria-hidden="true">
+              <UsersIcon size={18} />
+            </span>
+            <span>{t('consult.emptyInbox')}</span>
+          </div>
+        ) : (
+          <ul className="entity-list">
+            {consults.map((c) => (
+              <li key={c.id} className="entity-card">
+                <span className="avatar" aria-hidden="true">
+                  {initials(c.mentee_name)}
+                </span>
+                <div className="entity-main">
+                  <p className="entity-name">{c.topic ?? c.message}</p>
+                  <p className="hint">
+                    {c.mentee_name} · {c.subject}
+                  </p>
+                  <button
+                    className="text-link"
+                    type="button"
+                    onClick={() => openConsult(c)}
+                  >
+                    {t('advisor.openChat')}
+                  </button>
+                </div>
+                <span className={`status-pill is-${c.status}`}>
+                  {consultStatusLabel(c.status)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {selected ? (
+          <div style={{ marginTop: 16 }}>
+            <ul className="history">
+              <li>
+                <time>{selected.mentee_name}</time>
+                <span>{selected.message}</span>
+              </li>
+              {selected.replies.map((m) => (
+                <li key={m.id}>
+                  <time>{m.sender_name}</time>
+                  <span>{m.body}</span>
+                </li>
+              ))}
+            </ul>
+            {selected.status !== 'closed' ? (
+              <form className="form" onSubmit={sendReply} style={{ marginTop: 12 }}>
+                <label className="field">
+                  <span>{t('consult.sendReply')}</span>
+                  <input
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder={t('consult.replyPlaceholder')}
+                    required
+                  />
+                </label>
+                <button className="button" type="submit">
+                  {t('consult.sendReply')}
+                </button>
+              </form>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
       <section className="card">
         <h2>{t('students.title')}</h2>
         <ul className="entity-list">
@@ -126,6 +240,7 @@ export function AdvisorStudents() {
                     {student.total_required} {t('students.parts')} ·{' '}
                     {t('students.openComments', { n: student.open_comments })}
                   </span>
+                  <span className="hint">{t('students.openIa')}</span>
                 </span>
               </button>
             </li>

@@ -7,8 +7,11 @@ import type {
   AdvisorEligibility,
   ActivityDay,
   AdvisorSummary,
-  AdvisorRequest,
-  AdvisorMessage,
+  Consultation,
+  ShowcaseSlot,
+  ShowcaseView,
+  AppEraInfo,
+  AdminProfile,
   AdvisorStudent,
   ItemComment,
   StudentState,
@@ -137,28 +140,195 @@ export async function getAdvisors(): Promise<AdvisorSummary[]> {
   return rpc<AdvisorSummary[]>('get_advisors')
 }
 
-export async function requestAdvisor(advisorId: string, message: string): Promise<{ id: string }> {
-  return rpc<{ id: string }>('request_advisor', { p_advisor_id: advisorId, p_message: message })
+export async function createConsultation(
+  subject: string,
+  topic: string,
+  message: string,
+): Promise<Consultation> {
+  return rpc<Consultation>('create_consultation', {
+    p_subject: subject,
+    p_topic: topic,
+    p_message: message,
+  })
 }
 
-export async function getMyAdvisorRequests(): Promise<AdvisorRequest[]> {
-  return rpc<AdvisorRequest[]>('get_my_advisor_requests')
+export async function listMyConsultations(): Promise<Consultation[]> {
+  return rpc<Consultation[]>('list_my_consultations')
 }
 
-export async function getAdvisorInbox(): Promise<AdvisorRequest[]> {
-  return rpc<AdvisorRequest[]>('get_advisor_inbox')
+export async function listAdvisorConsultations(): Promise<Consultation[]> {
+  return rpc<Consultation[]>('list_advisor_consultations')
 }
 
-export async function respondAdvisorRequest(requestId: string, status: string): Promise<{ ok: boolean }> {
-  return rpc<{ ok: boolean }>('respond_advisor_request', { p_request_id: requestId, p_status: status })
+export async function getConsultation(id: string): Promise<Consultation> {
+  return rpc<Consultation>('get_consultation', { p_request_id: id })
 }
 
-export async function getAdvisorMessages(requestId: string): Promise<AdvisorMessage[]> {
-  return rpc<AdvisorMessage[]>('get_advisor_messages', { p_request_id: requestId })
+export async function replyConsultation(
+  id: string,
+  body: string,
+): Promise<Consultation> {
+  return rpc<Consultation>('reply_consultation', {
+    p_request_id: id,
+    p_body: body,
+  })
 }
 
-export async function sendAdvisorMessage(requestId: string, body: string): Promise<{ ok: boolean }> {
-  return rpc<{ ok: boolean }>('send_advisor_message', { p_request_id: requestId, p_body: body })
+export async function closeConsultation(id: string): Promise<Consultation> {
+  return rpc<Consultation>('close_consultation', { p_request_id: id })
+}
+
+export async function touchPresence(): Promise<{ last_seen_at: string }> {
+  return rpc<{ last_seen_at: string }>('touch_presence')
+}
+
+function slugifySubject(subject: string): string {
+  return subject
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export async function uploadShowcasePdf(
+  subject: string,
+  slot: string,
+  file: File,
+): Promise<ShowcaseSlot> {
+  const client = requireClient()
+  const { data: userData } = await client.auth.getUser()
+  const uid = userData.user?.id
+  if (!uid) throw new Error('Sesi tidak ditemukan.')
+  const path = `${uid}/${slugifySubject(subject)}__${slot}.pdf`
+  const { error } = await client.storage
+    .from('advisor-pdfs')
+    .upload(path, file, { upsert: true, contentType: 'application/pdf' })
+  if (error) throw new Error(error.message)
+  return rpc<ShowcaseSlot>('register_showcase_file', {
+    p_subject: subject,
+    p_slot: slot,
+    p_file_name: file.name,
+    p_file_size: file.size,
+  })
+}
+
+export async function signedShowcaseUrl(path: string): Promise<string> {
+  const { data, error } = await requireClient()
+    .storage.from('advisor-pdfs')
+    .createSignedUrl(path, 3600)
+  if (error || !data?.signedUrl) {
+    throw new Error(error?.message ?? 'Gagal membuat tautan dokumen.')
+  }
+  return data.signedUrl
+}
+
+export async function removeShowcaseFile(
+  subject: string,
+  slot: string,
+): Promise<ShowcaseSlot> {
+  const client = requireClient()
+  const { data: userData } = await client.auth.getUser()
+  const uid = userData.user?.id
+  if (uid) {
+    await client.storage
+      .from('advisor-pdfs')
+      .remove([`${uid}/${slugifySubject(subject)}__${slot}.pdf`])
+  }
+  return rpc<ShowcaseSlot>('clear_showcase_file', {
+    p_subject: subject,
+    p_slot: slot,
+  })
+}
+
+export async function saveShowcaseSummary(
+  subject: string,
+  slot: string,
+  fields: {
+    rq_title: string
+    intro_summary: string
+    theory_summary: string
+    formula_summary: string
+    methods_summary: string
+    sources_summary: string
+    appendix_summary: string
+  },
+): Promise<ShowcaseSlot> {
+  return rpc<ShowcaseSlot>('save_showcase_summary', {
+    p_subject: subject,
+    p_slot: slot,
+    p_rq_title: fields.rq_title,
+    p_intro: fields.intro_summary,
+    p_theory: fields.theory_summary,
+    p_formula: fields.formula_summary,
+    p_methods: fields.methods_summary,
+    p_sources: fields.sources_summary,
+    p_appendix: fields.appendix_summary,
+  })
+}
+
+export async function setShowcasePublished(
+  subject: string,
+  slot: string,
+  enabled: boolean,
+  advisorId?: string,
+): Promise<ShowcaseSlot> {
+  return rpc<ShowcaseSlot>('set_showcase_published', {
+    p_subject: subject,
+    p_slot: slot,
+    p_enabled: enabled,
+    p_advisor_id: advisorId ?? null,
+  })
+}
+
+export async function listMyShowcases(): Promise<ShowcaseSlot[]> {
+  return rpc<ShowcaseSlot[]>('list_my_showcases')
+}
+
+export async function listAdvisorShowcases(
+  advisorId: string,
+  subject: string,
+): Promise<ShowcaseSlot[]> {
+  return rpc<ShowcaseSlot[]>('list_advisor_showcases', {
+    p_advisor_id: advisorId,
+    p_subject: subject,
+  })
+}
+
+export async function listAllShowcasesAdmin(): Promise<ShowcaseSlot[]> {
+  return rpc<ShowcaseSlot[]>('list_all_showcases_admin')
+}
+
+export async function getShowcaseView(
+  advisorId: string,
+  subject: string,
+  slot: string,
+): Promise<ShowcaseView> {
+  return rpc<ShowcaseView>('get_advisor_showcase', {
+    p_advisor_id: advisorId,
+    p_subject: subject,
+    p_slot: slot,
+  })
+}
+
+export async function getAppEra(): Promise<AppEraInfo> {
+  return rpc<AppEraInfo>('get_app_era')
+}
+
+export async function setAppEra(era: string, endsOn: string | null): Promise<AppEraInfo> {
+  return rpc<AppEraInfo>('set_app_era', { p_era: era, p_ends_on: endsOn })
+}
+
+export async function listProfilesAdmin(): Promise<AdminProfile[]> {
+  return rpc<AdminProfile[]>('list_profiles_admin')
+}
+
+export async function setAdvisorSubjectsAdmin(
+  userId: string,
+  subjects: string[],
+): Promise<AdminProfile[]> {
+  return rpc<AdminProfile[]>('set_advisor_subjects_admin', {
+    p_user_id: userId,
+    p_subjects: subjects,
+  })
 }
 
 export async function getAdvisorStudents(): Promise<AdvisorStudent[]> {

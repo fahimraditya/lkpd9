@@ -6,6 +6,7 @@ import {
   deadlineNote,
 } from '../lib/format'
 import { useLang } from '../lib/lang'
+import { EraBanner } from '../components/EraBanner'
 import { useEffect, useState } from 'react'
 import { getActivity7d } from '../lib/api'
 import type { ActivityDay } from '../lib/types'
@@ -104,6 +105,8 @@ export function Dashboard({ state, actions, busy = false, error = null }: Props)
         </h1>
         <p className="page-sub">{t('dash.focus')}: {workspace.stage.toLowerCase()}.</p>
       </header>
+
+      <EraBanner />
 
       {busy ? <p className="hint" role="status" aria-live="polite">{t('dash.saving')}</p> : null}
       {error ? <p className="form-error" role="alert">{error}</p> : null}

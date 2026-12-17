@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SUBJECT_GROUPS, subjectSelectionIssue } from '../lib/subjects'
+import { subjectSelectionIssue } from '../lib/subjects'
 import { SubjectPicker } from '../components/SubjectPicker'
 import {
   applyColorScheme,
@@ -20,7 +20,6 @@ interface Props {
   advisorEligible?: boolean
 }
 
-const ALL_SUBJECTS = SUBJECT_GROUPS.flatMap((group) => group.subjects)
 
 export function Settings({ state, actions, email, advisorEligible = false }: Props) {
   const { lang, setLang, t } = useLang()
@@ -74,9 +73,13 @@ export function Settings({ state, actions, email, advisorEligible = false }: Pro
     actions.setSubjects(subjects)
   }
 
-  async function toggleAdvisor(event: React.FormEvent<HTMLFormElement>) {
+  async function saveAdvisor(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    await actions.setAdvisorOptIn(!profile.is_advisor, bio, advisorSubject)
+    await actions.setAdvisorOptIn(
+      true,
+      bio,
+      advisorSubject || profile.advisor_subject,
+    )
   }
 
   const systemLabel = systemDark ? t('theme.systemNowDark') : t('theme.systemNowLight')
@@ -103,9 +106,11 @@ export function Settings({ state, actions, email, advisorEligible = false }: Pro
           <div>
             <dt>{t('settings.role')}</dt>
             <dd>
-              {profile.is_advisor
-                ? `Advisor${profile.advisor_subject ? ` · ${profile.advisor_subject}` : ''}`
-                : t('role.student')}
+              {profile.is_superadmin
+                ? t('advisor.superadmin')
+                : profile.is_advisor
+                  ? `Advisor${profile.advisor_subjects?.length ? ` · ${profile.advisor_subjects.join(' · ')}` : profile.advisor_subject ? ` · ${profile.advisor_subject}` : ''}`
+                  : t('role.student')}
             </dd>
           </div>
           {email ? (
@@ -227,19 +232,24 @@ export function Settings({ state, actions, email, advisorEligible = false }: Pro
           Advisor
         </h2>
         <p className="notice-copy">
-          {profile.is_advisor
-            ? t('settings.advisorActive', {
-                subject: profile.advisor_subject
-                  ? lang === 'id'
-                    ? ` untuk ${profile.advisor_subject}`
-                    : ` for ${profile.advisor_subject}`
-                  : '',
-              })
-            : advisorEligible
-              ? t('settings.advisorEligible')
-              : t('settings.advisorInactive')}
+          {profile.is_superadmin
+            ? t('advisor.superadmin')
+            : profile.is_advisor
+              ? t('settings.advisorActive', {
+                  subject:
+                    profile.advisor_subjects?.length
+                      ? ` · ${profile.advisor_subjects.join(' · ')}`
+                      : profile.advisor_subject
+                        ? lang === 'id'
+                          ? ` untuk ${profile.advisor_subject}`
+                          : ` for ${profile.advisor_subject}`
+                        : '',
+                })
+              : advisorEligible
+                ? t('settings.advisorEligible')
+                : t('settings.advisorInactive')}
         </p>
-        <form className="form" onSubmit={toggleAdvisor}>
+        <form className="form" onSubmit={saveAdvisor}>
           <label className="field">
             <span>{t('settings.bioLabel')}</span>
             <input
@@ -249,25 +259,8 @@ export function Settings({ state, actions, email, advisorEligible = false }: Pro
               maxLength={300}
             />
           </label>
-          <label className="field">
-            <span>{t('settings.advisorSubjectLabel')}</span>
-            <select
-              value={advisorSubject}
-              onChange={(e) => setAdvisorSubject(e.target.value)}
-              required
-            >
-              <option value="" disabled>
-                {t('settings.pickSubject')}
-              </option>
-              {ALL_SUBJECTS.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
           <button className="button" type="submit">
-            {profile.is_advisor ? t('settings.deactivate') : t('settings.activate')}
+            {t('advisor.saveProfile')}
           </button>
         </form>
         {profile.is_advisor ? (
