@@ -1,9 +1,0 @@
-units("mm")
-th = 6
-w = 40
-legv = 100
-legh = 90
-bore = 4.25
-profile = extrude2d([(0,0),(legh,0),(legh,th),(th,th),(th,legv),(0,legv)], 0, w)
-gusset = extrude2d([(th,th),(th+50,th),(th,th+50)], 16, 24)
-body = profile | add(gusset) | cut(cyl(bore,14,32,axis="x"), at=(3,24,20)) | cut(cyl(bore,14,32,axis="x"), at=(3,76,20)) | cut(cyl(bore,14,32,axis="y"), at=(32,3,20)) | cut(cyl(bore,14,32,axis="y"), at=(68,3,20)) | rot(90,0,0) | move(0,w,0) | mat("steel", color=(0.62,0.66,0.7), metallic=0.9, roughness=0.35)
