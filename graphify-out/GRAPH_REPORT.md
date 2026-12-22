@@ -1,7 +1,7 @@
-# Graph Report - LKPD9  (2026-12-17)
+# Graph Report - LKPD9  (2026-12-20)
 
 ## Corpus Check
-- 58 files · ~352,800 words
+- 58 files · ~352,840 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 2, .example 1, .glb 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cfdaf3a0`
+- Built from commit: `7110f998`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -52,7 +52,7 @@
 7. `private.advisor_requests` - 24 edges
 8. `Base()` - 22 edges
 9. `AdvisorStudents()` - 22 edges
-10. `Leaderboard()` - 21 edges
+10. `Settings()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `render()` --calls--> `MyIa()`  [EXTRACTED]
@@ -61,10 +61,10 @@
   src/pages/Leaderboard.tsx → src/lib/lang.tsx
 - `public.set_advisor_opt_in()` --writes_to--> `private.profiles`  [EXTRACTED]
   supabase/migrations/20261215000300_advisor_scope.sql → supabase/migrations/20261215000000_initial.sql
-- `App()` --calls--> `LoginScreen()`  [EXTRACTED]
-  src/App.tsx → src/components/LoginScreen.tsx
-- `App()` --calls--> `OnboardingScreen()`  [EXTRACTED]
-  src/App.tsx → src/components/OnboardingScreen.tsx
+- `EraBanner()` --calls--> `getAppEra()`  [EXTRACTED]
+  src/components/EraBanner.tsx → src/lib/api.ts
+- `EraBanner()` --calls--> `useLang()`  [EXTRACTED]
+  src/components/EraBanner.tsx → src/lib/lang.tsx
 
 ## Import Cycles
 - None detected.

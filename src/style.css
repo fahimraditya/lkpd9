@@ -3028,6 +3028,7 @@ body {
 .filter-chips {
   display: flex;
   flex: 1;
+  min-width: 0;
   gap: 8px;
   overflow-x: auto;
   padding-bottom: 4px;
@@ -3150,6 +3151,14 @@ body {
 }
 
 @media (max-width: 640px) {
+  .filter-chips {
+    flex: 1 1 100%;
+  }
+
+  .sort-field {
+    flex: 1 1 100%;
+  }
+
   .lb-row {
     gap: 10px;
     padding: 12px;

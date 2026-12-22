@@ -140,9 +140,9 @@
     "semantic_hash": ""
   },
   "src/style.css": {
-    "mtime": 1797492409.3469021,
-    "seen": 1797492501.1438239,
-    "ast_hash": "7aef6489338b3a51fad928a242c9f4fa",
+    "mtime": 1797773425.3443177,
+    "seen": 1797773454.7832682,
+    "ast_hash": "f5d25210e5b009ef91f5dd1b1536e087",
     "semantic_hash": ""
   },
   "src/vite-env.d.ts": {
@@ -1502,9 +1502,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797306933.0,
-    "seen": 1797313778.9684238,
-    "ast_hash": "d9dd0ee624c2e8c1622f48d0ea55f8ba",
+    "mtime": 1797562906.9225268,
+    "seen": 1797773454.7835011,
+    "ast_hash": "8f62763aa426f7ca386228358cf4c457",
     "semantic_hash": ""
   },
   "index.html": {
@@ -1664,9 +1664,9 @@
     "semantic_hash": ""
   },
   "src/lib/lang.tsx": {
-    "mtime": 1797492262.800243,
-    "seen": 1797492501.143816,
-    "ast_hash": "4293e14c53a46c6b1d5fc0817617faf4",
+    "mtime": 1797773163.6947715,
+    "seen": 1797773454.783253,
+    "ast_hash": "c1c00b5c89b7fd11b72defa906ab912d",
     "semantic_hash": ""
   },
   ".github/workflows/keep-alive.yml": {
@@ -1802,9 +1802,9 @@
     "semantic_hash": ""
   },
   "src/components/EraBanner.tsx": {
-    "mtime": 1797492342.8162456,
-    "seen": 1797492501.143811,
-    "ast_hash": "83455f551be00106fdc07c05f0d5a473",
+    "mtime": 1797773163.6910474,
+    "seen": 1797773454.783241,
+    "ast_hash": "f1f80b3bf79f29edc5fffba976a270fc",
     "semantic_hash": ""
   },
   "src/pages/Admin.tsx": {

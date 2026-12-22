@@ -34,9 +34,11 @@ export function EraBanner() {
     const end = new Date(`${era.era_ends_at}T00:00:00`)
     const days = Math.ceil((end.getTime() - Date.now()) / 86_400_000)
     note =
-      days <= 0
-        ? t('era.endsToday')
-        : t('era.endsIn', { n: days })
+      days < 0
+        ? t('era.overdue')
+        : days === 0
+          ? t('era.endsToday')
+          : t('era.endsIn', { n: days })
   }
 
   return (
