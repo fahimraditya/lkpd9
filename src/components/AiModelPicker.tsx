@@ -54,12 +54,22 @@ export function resolveAiTier(
 interface Props {
   value: AiModelChoice
   tiers: AiTierConfig[]
+  tempestLimit?: number
+  tempestRemaining?: number | null
   disabled?: boolean
   openUp?: boolean
   onChange: (value: AiModelChoice) => void
 }
 
-export function AiModelPicker({ value, tiers, disabled = false, openUp = false, onChange }: Props) {
+export function AiModelPicker({
+  value,
+  tiers,
+  tempestLimit = 10,
+  tempestRemaining = null,
+  disabled = false,
+  openUp = false,
+  onChange,
+}: Props) {
   const { t } = useLang()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -179,14 +189,16 @@ export function AiModelPicker({ value, tiers, disabled = false, openUp = false, 
 
             {filtered.map((tier) => {
               const active = value === tier.id
+              const tempestOut = tier.id === 'tempest' && tempestRemaining === 0
+              const blocked = !tier.available || tempestOut
               return (
                 <button
                   key={tier.id}
                   type="button"
                   role="option"
                   aria-selected={active}
-                  className={`ai-model-option${tier.available ? '' : ' is-disabled'}`}
-                  disabled={!tier.available}
+                  className={`ai-model-option${blocked ? ' is-disabled' : ''}`}
+                  disabled={blocked}
                   onClick={() => choose(tier.id)}
                 >
                   <span className="ai-model-glyph" aria-hidden="true">
@@ -196,12 +208,26 @@ export function AiModelPicker({ value, tiers, disabled = false, openUp = false, 
                     <span className="ai-model-name">
                       {tierDisplayName(tier)}
                       <span className="ai-tag">{t('ai.modelFree')}</span>
-                      {tier.available ? null : (
-                        <span className="ai-tag is-off">{t('ai.tierUnavailable')}</span>
-                      )}
+                      {blocked ? (
+                        <span className="ai-tag is-off">
+                          {tempestOut ? t('ai.tierQuotaOut') : t('ai.tierUnavailable')}
+                        </span>
+                      ) : null}
                     </span>
                     <span className="ai-model-sub">{t(TIER_DESC[tier.id])}</span>
                     <span className="ai-model-desc">{t(TIER_NOTE[tier.id])}</span>
+                    {tier.id === 'tempest' && typeof tempestRemaining === 'number' ? (
+                      <span
+                        className={`ai-model-quota${tempestRemaining === 0 ? ' is-empty' : ''}`}
+                      >
+                        {tempestRemaining === 0
+                          ? t('ai.quotaReached')
+                          : t('ai.modelQuota', {
+                              remaining: tempestRemaining,
+                              limit: tempestLimit,
+                            })}
+                      </span>
+                    ) : null}
                   </span>
                   {active ? (
                     <span className="ai-model-check" aria-hidden="true">

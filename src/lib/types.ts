@@ -300,7 +300,9 @@ export interface AiConfig {
   tiers: AiTierConfig[]
   defaultTier: AiTierId | null
   dailyLimit: number
+  tempestLimit: number
   remaining: number | null
+  tempestRemaining: number | null
 }
 
 export interface AiReply {
@@ -309,6 +311,8 @@ export interface AiReply {
   tierName: string
   remaining: number
   limit: number
+  tempestLimit: number
+  tempestRemaining: number
   conversationId: string
   conversationTitle: string
 }

@@ -8,7 +8,8 @@ type Provider = 'google' | 'cloudflare'
 const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
 const DEFAULT_CF_BREEZE_MODEL = '@cf/openai/gpt-oss-20b'
 const DEFAULT_CF_TEMPEST_MODEL = '@cf/openai/gpt-oss-120b'
-const DEFAULT_DAILY_LIMIT = 20
+const DEFAULT_DAILY_LIMIT = 50
+const DEFAULT_TEMPEST_DAILY_LIMIT = 10
 const MAX_INPUT = 2000
 const MAX_REPLY = 8000
 const HISTORY_LIMIT = 10
@@ -25,6 +26,13 @@ interface RecordedExchange {
   ok?: boolean
   conversation_id?: string
   title?: string
+}
+
+interface TierUsage {
+  total?: number
+  breeze?: number
+  gale?: number
+  tempest?: number
 }
 
 const DEFAULT_ALLOWED_ORIGINS = [
@@ -108,6 +116,11 @@ function json(status: number, body: unknown, headers: Record<string, string>): R
 function dailyLimit(): number {
   const parsed = Number.parseInt(Deno.env.get('AI_DAILY_LIMIT') ?? '', 10)
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_DAILY_LIMIT
+}
+
+function tempestDailyLimit(): number {
+  const parsed = Number.parseInt(Deno.env.get('AI_TEMPEST_DAILY_LIMIT') ?? '', 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_TEMPEST_DAILY_LIMIT
 }
 
 function modelFor(tier: Tier): string {
@@ -337,12 +350,15 @@ Deno.serve(async (req) => {
   }
 
   const limit = dailyLimit()
+  const tempestLimit = tempestDailyLimit()
 
   if (req.method === 'GET') {
     let remaining: number | null = null
+    let tempestRemaining: number | null = null
     try {
-      const used = await rpc<number>('get_ai_usage_today', {})
-      if (typeof used === 'number') remaining = Math.max(0, limit - used)
+      const usage = await rpc<TierUsage>('get_ai_usage_by_tier', {})
+      remaining = Math.max(0, limit - Number(usage.total ?? 0))
+      tempestRemaining = Math.max(0, tempestLimit - Number(usage.tempest ?? 0))
     } catch (error) {
       console.error('Gagal membaca kuota AI', error)
     }
@@ -356,7 +372,9 @@ Deno.serve(async (req) => {
         })),
         defaultTier: defaultTierId(),
         dailyLimit: limit,
+        tempestLimit,
         remaining,
+        tempestRemaining,
       },
       headers,
     )
@@ -445,8 +463,11 @@ Deno.serve(async (req) => {
   }
 
   let used: number
+  let tempestUsed: number
   try {
-    used = await rpc<number>('get_ai_usage_today', {})
+    const usage = await rpc<TierUsage>('get_ai_usage_by_tier', {})
+    used = Number(usage.total ?? 0)
+    tempestUsed = Number(usage.tempest ?? 0)
   } catch (error) {
     console.error('Gagal membaca kuota AI', error)
     return json(500, { error: 'history_failed', message: 'Gagal memuat riwayat AI. Coba lagi.' }, headers)
@@ -459,6 +480,19 @@ Deno.serve(async (req) => {
         error: 'quota',
         message: `Batas ${limit} pesan per hari sudah tercapai. Coba lagi besok.`,
         remaining: 0,
+      },
+      headers,
+    )
+  }
+
+  if (tier.id === 'tempest' && tempestUsed >= tempestLimit) {
+    return json(
+      429,
+      {
+        error: 'tier_quota',
+        message: `Kuota harian ${tier.name} (${tempestLimit} pesan) sudah habis. Coba Kaze Breeze 1.1 atau Kaze Gale 1.1.`,
+        remaining: Math.max(0, limit - used),
+        tempestRemaining: 0,
       },
       headers,
     )
@@ -535,6 +569,11 @@ Deno.serve(async (req) => {
       tierName: tier.name,
       remaining: Math.max(0, limit - used - 1),
       limit,
+      tempestLimit,
+      tempestRemaining: Math.max(
+        0,
+        tempestLimit - tempestUsed - (tier.id === 'tempest' ? 1 : 0),
+      ),
       conversationId: recorded.conversation_id,
       conversationTitle: recorded.title ?? 'Percakapan baru',
     },

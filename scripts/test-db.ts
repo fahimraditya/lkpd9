@@ -65,6 +65,10 @@ const migration16 = readFileSync(
   new URL('../supabase/migrations/20261225000002_ai_sessions.sql', import.meta.url),
   'utf8',
 )
+const migration17 = readFileSync(
+  new URL('../supabase/migrations/20261225000003_ai_quota_tiers.sql', import.meta.url),
+  'utf8',
+)
 
 const db = new PGlite()
 const USER_A = '11111111-1111-4111-8111-111111111111'
@@ -147,6 +151,7 @@ await db.exec(migration13)
 await db.exec(migration14)
 await db.exec(migration15)
 await db.exec(migration16)
+await db.exec(migration17)
 
 // Authentication and onboarding ------------------------------------------------
 
@@ -888,6 +893,14 @@ assert(
   'new user starts with no AI conversations',
 )
 assert((await callAs<number>(USER_A, 'get_ai_usage_today')) === 0, 'AI usage starts at zero')
+const aiUsageZero = await callAs<Record<string, number>>(USER_A, 'get_ai_usage_by_tier')
+assert(
+  aiUsageZero.total === 0 &&
+    aiUsageZero.breeze === 0 &&
+    aiUsageZero.gale === 0 &&
+    aiUsageZero.tempest === 0,
+  'tier usage starts at zero for every tier',
+)
 await expectFailure(
   () => callAs(USER_A, 'record_ai_exchange', ['', 'balasan']),
   'Pesan harus 1 sampai 2000 karakter',
@@ -940,6 +953,11 @@ assert(
   'follow-ups append to the chosen conversation',
 )
 assert((await callAs<number>(USER_A, 'get_ai_usage_today')) === 2, 'AI usage counts every user message')
+const aiUsageGale = await callAs<Record<string, number>>(USER_A, 'get_ai_usage_by_tier')
+assert(
+  aiUsageGale.total === 2 && aiUsageGale.gale === 1 && aiUsageGale.tempest === 0,
+  'tier usage attributes only tiered messages to their tier',
+)
 const renamed = await callAs<{ title: string }>(USER_A, 'rename_ai_conversation', [
   aiFirst.conversation_id,
   '  Riset   saya  ',
@@ -1004,6 +1022,18 @@ assert(
     aiTiered[2].model === '@cf/openai/gpt-oss-120b',
   'AI exchange stores tier, model, and provider',
 )
+const aiUsageTiered = await callAs<Record<string, number>>(USER_A, 'get_ai_usage_by_tier')
+assert(
+  aiUsageTiered.total === 2 &&
+    aiUsageTiered.breeze === 0 &&
+    aiUsageTiered.gale === 0 &&
+    aiUsageTiered.tempest === 1,
+  'tier usage counts Tempest separately after the Gale conversation is deleted',
+)
+assert(
+  (await callAs<Record<string, number>>(USER_B, 'get_ai_usage_by_tier')).total === 0,
+  'tier usage is scoped to its owner',
+)
 const aiCleared = await callAs<number>(USER_A, 'clear_ai_messages')
 assert(aiCleared === 4, 'clearing AI history deletes only own messages')
 assert(
@@ -1011,6 +1041,11 @@ assert(
   'clearing AI history removes all conversations',
 )
 assert((await callAs<number>(USER_A, 'get_ai_usage_today')) === 0, 'clearing AI history resets quota')
+const aiUsageCleared = await callAs<Record<string, number>>(USER_A, 'get_ai_usage_by_tier')
+assert(
+  aiUsageCleared.total === 0 && aiUsageCleared.tempest === 0,
+  'clearing AI history resets tier usage',
+)
 
 await db.close()
 console.log(`Database checks passed: ${passed} assertions`)

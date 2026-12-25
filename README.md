@@ -40,7 +40,7 @@ Tim proyek sosial LKPD9 — siswa yang memulai lebih awal — berperan sebagai *
 - **Subject** — tepat 4 subject pilihan (wajib ≥ 1 dari Group 3, 4, dan 5), template/panduan per subject, dan bantuan RQ.
 - **Call My Advisor** — direktori advisor per subject dengan status online (heartbeat presence), konsultasi per subject yang bisa dibalas semua advisor di subject itu, dan etalase hasil IA/daftar drafting advisor (PDF dalam tab + ringkasan terstruktur).
 - **Leaderboard** — peringkat progres, advisor terbaik, dan paling rajin dalam baris horizontal bermedali (1 emas, 2 perak, 3 perunggu), dengan filter subject dan sortir.
-- **AI Assistant** (`#/ai`) — chatbot 100% gratis lewat Supabase Edge Function dengan tiga model Kaze: **Kaze Breeze 1.1** (ringan & cepat), **Kaze Gale 1.1** (seimbang), dan **Kaze Tempest 1.1** (mendalam). Sidebar berisi daftar percakapan (bisa dicari, di-rename, dihapus), riwayat tersimpan per akun, dan kuota harian (`AI_DAILY_LIMIT`, default 20 pesan).
+- **AI Assistant** (`#/ai`) — chatbot 100% gratis lewat Supabase Edge Function dengan tiga model Kaze: **Kaze Breeze 1.1** (ringan & cepat), **Kaze Gale 1.1** (seimbang), dan **Kaze Tempest 1.1** (mendalam). Sidebar berisi daftar percakapan (bisa dicari, di-rename, dihapus), riwayat tersimpan per akun, dan kuota harian (`AI_DAILY_LIMIT`, default 50 pesan; Tempest dibatasi `AI_TEMPEST_DAILY_LIMIT`, default 10).
 - **Bagikan progres** — kontrol privasi: nama dan progres hanya muncul di leaderboard bila diaktifkan.
 
 ### Advisor
@@ -139,6 +139,7 @@ Server berjalan di <http://127.0.0.1:5173/>.
    | 0013 | `ai_chat.sql` | Riwayat AI Assistant per user, kuota harian, RPC `get_ai_messages` / `record_ai_exchange` |
    | 0014 | `ai_tiers.sql` | Kolom `tier` / `model` / `provider` per pesan, validasi tingkat, RPC exchange 5 argumen |
    | 0015 | `ai_sessions.sql` | Percakapan AI per sesi (sidebar), RPC daftar/rename/hapus percakapan, riwayat per percakapan |
+   | 0016 | `ai_quota_tiers.sql` | Kuota harian per tingkat AI untuk batas Tempest |
 
 3. Di **Authentication → Providers**, aktifkan Google dan isi Client ID/Secret.
 4. Di **Authentication → URL Configuration**, atur:
@@ -186,6 +187,7 @@ AI Assistant memakai **Cloudflare Workers AI free tier** untuk Breeze (`@cf/open
    bun run admin:supabase apply supabase/migrations/20261225000000_ai_chat.sql
    bun run admin:supabase apply supabase/migrations/20261225000001_ai_tiers.sql
    bun run admin:supabase apply supabase/migrations/20261225000002_ai_sessions.sql
+   bun run admin:supabase apply supabase/migrations/20261225000003_ai_quota_tiers.sql
    ```
 3. **Simpan secret provider ke function secrets** (butuh `SUPABASE_ACCESS_TOKEN`):
    ```sh
@@ -205,7 +207,7 @@ AI Assistant memakai **Cloudflare Workers AI free tier** untuk Breeze (`@cf/open
 4. **Deploy function:** `bun run admin:supabase ai-deploy`
 5. **Deploy frontend** (`vercel deploy --prod --yes`), lalu buka `#/ai` dari sidebar dan kirim satu pesan per tier.
 
-Opsional secret tambahan: `AI_DAILY_LIMIT` (default `20` pesan/user/hari), `AI_ALLOWED_ORIGINS` (origin tambahan dipisah koma, untuk preview deployment), `CLOUDFLARE_BREEZE_MODEL`, `CLOUDFLARE_TEMPEST_MODEL`, `GEMINI_MODEL`. Semua secret diatur lewat `ai-key` / `ai-cloudflare` / Dashboard → Edge Functions → Secrets — **jangan** pernah memberi prefix `VITE_` atau menaruhnya di `.env.local`.
+Opsional secret tambahan: `AI_DAILY_LIMIT` (default `50` pesan/user/hari), `AI_TEMPEST_DAILY_LIMIT` (default `10` pesan Tempest/user/hari), `AI_ALLOWED_ORIGINS` (origin tambahan dipisah koma, untuk preview deployment), `CLOUDFLARE_BREEZE_MODEL`, `CLOUDFLARE_TEMPEST_MODEL`, `GEMINI_MODEL`. Semua secret diatur lewat `ai-key` / `ai-cloudflare` / Dashboard → Edge Functions → Secrets — **jangan** pernah memberi prefix `VITE_` atau menaruhnya di `.env.local`.
 
 Catatan gratis: batas laju Gemini dan kuota Neuron Cloudflare dihitung per project/akun dan bisa berubah. Mode reasoning `gpt-oss` memakai Neuron lebih banyak untuk pertanyaan panjang (Breeze ~1,8× lebih hemat dari Tempest pada sapaan singkat), dan data free tier dapat dipakai provider untuk meningkatkan produk — UI menampilkan peringatan untuk tidak mengirim data pribadi/sensitif.
 
@@ -230,7 +232,7 @@ src/
   pages/             Dashboard, MyIa, Subjects/Subject, Leaderboard, AiChat,
                      Advisor, AdvisorStudents, Admin, Settings
   lib/               api (RPC client), lang (i18n ID/EN), subjects, types, theme
-supabase/migrations/ 16 migration dari skema inti sampai percakapan AI Assistant
+supabase/migrations/ 17 migration dari skema inti sampai percakapan AI Assistant
 supabase/functions/ai-chat/  Edge Function proxy AI (verifikasi JWT, model Kaze, kuota, riwayat)
 public/
   logo-lkpd9.png  LKPD9.png  subjects/  privacy/  terms/

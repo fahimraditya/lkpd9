@@ -1916,6 +1916,20 @@ details[open] .fw-plus {
   color: var(--blue);
 }
 
+.nav-kaze-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  opacity: 0.82;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.nav-link:hover .nav-kaze-icon,
+.nav-link[aria-current='page'] .nav-kaze-icon {
+  opacity: 1;
+}
+
 .profile-popup-nav a {
   display: flex;
   align-items: center;
@@ -4866,9 +4880,16 @@ body {
   width: 30px;
   height: 30px;
   margin-top: 2px;
+  border: 1px solid color-mix(in srgb, var(--blue) 18%, var(--line));
   border-radius: 9px;
-  background: var(--brand);
-  color: var(--gold);
+  background: color-mix(in srgb, #eaf4fb 86%, var(--surface));
+}
+
+.ai-avatar-mark {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .ai-message-body {
@@ -5744,7 +5765,13 @@ body {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: color-mix(in srgb, var(--tint) 24%, var(--bg));
+  background:
+    radial-gradient(
+      65% 46% at 50% 0%,
+      color-mix(in srgb, var(--blue) 7%, transparent),
+      transparent 72%
+    ),
+    color-mix(in srgb, var(--tint) 24%, var(--bg));
 }
 
 .ai-stage .ai-log {
@@ -5805,6 +5832,7 @@ body {
   height: 84px;
   margin-bottom: 2px;
   object-fit: contain;
+  filter: drop-shadow(0 12px 22px color-mix(in srgb, var(--blue) 16%, transparent));
 }
 
 .ai-welcome-pill {
@@ -5819,6 +5847,13 @@ body {
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
+}
+
+.ai-pill-mark {
+  display: block;
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
 }
 
 .ai-welcome-head h2 {
@@ -6107,6 +6142,19 @@ body {
   line-height: 1.4;
   color: color-mix(in srgb, var(--muted) 82%, transparent);
   overflow-wrap: anywhere;
+}
+
+.ai-model-quota {
+  margin-top: 1px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: color-mix(in srgb, #2f9e6a 68%, var(--ink));
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-model-quota.is-empty {
+  color: var(--danger);
 }
 
 .ai-model-check {

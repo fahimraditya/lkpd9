@@ -12,6 +12,10 @@ const sessions = readFileSync(
   new URL('../supabase/migrations/20261225000002_ai_sessions.sql', import.meta.url),
   'utf8',
 )
+const quota = readFileSync(
+  new URL('../supabase/migrations/20261225000003_ai_quota_tiers.sql', import.meta.url),
+  'utf8',
+)
 
 const checks: [string, boolean][] = [
   [
@@ -60,8 +64,32 @@ const checks: [string, boolean][] = [
     'config endpoint publishes all three tiers with quota state',
     edge.includes('defaultTier: defaultTierId()') &&
       edge.includes('dailyLimit: limit') &&
+      edge.includes('tempestLimit,') &&
       edge.includes('remaining,') &&
-      edge.includes("rpc<number>('get_ai_usage_today'"),
+      edge.includes('tempestRemaining,') &&
+      edge.includes("rpc<TierUsage>('get_ai_usage_by_tier'"),
+  ],
+  [
+    'daily quota defaults to 50 messages with a 10-message Tempest cap',
+    edge.includes('const DEFAULT_DAILY_LIMIT = 50') &&
+      edge.includes('const DEFAULT_TEMPEST_DAILY_LIMIT = 10') &&
+      edge.includes("Deno.env.get('AI_TEMPEST_DAILY_LIMIT')"),
+  ],
+  [
+    'Tempest cap is enforced before calling the provider',
+    edge.includes("tier.id === 'tempest' && tempestUsed >= tempestLimit") &&
+      edge.includes("error: 'tier_quota'") &&
+      edge.includes('Kuota harian ${tier.name}') &&
+      edge.includes("tempestLimit - tempestUsed - (tier.id === 'tempest' ? 1 : 0)"),
+  ],
+  [
+    'tier usage migration counts user messages per tier for the Jakarta day',
+    quota.includes('function public.get_ai_usage_by_tier()') &&
+      quota.includes("'total', count(*)::integer") &&
+      quota.includes("filter (where m.tier = 'tempest')") &&
+      quota.includes("now() at time zone 'Asia/Jakarta'") &&
+      quota.includes('revoke all on function public.get_ai_usage_by_tier() from public, anon') &&
+      quota.includes('grant execute on function public.get_ai_usage_by_tier() to authenticated'),
   ],
   [
     'responses record tier, model, and provider with the exchange',

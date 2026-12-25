@@ -80,6 +80,11 @@ const checks: [string, boolean][] = [
       existsSync(new URL('../public/kaze-logo.png', import.meta.url)) &&
       html.includes('src="/kaze-mark.png"') &&
       empty.includes('src="/kaze-logo.png"') &&
+      empty.includes('ai-pill-mark') &&
+      shell.includes('nav-kaze-icon') &&
+      !html.includes('M12 3l1.9 5.1L19 10') &&
+      !empty.includes('M12 3l1.9 5.1L19 10') &&
+      !shell.includes('M12 3l1.9 5.1L19 10') &&
       !hiddenModelText.test(html) &&
       !hiddenModelText.test(empty) &&
       !hiddenModelText.test(sidebar),
@@ -91,9 +96,10 @@ const checks: [string, boolean][] = [
     html.includes('class="ai-send"') && html.includes('disabled=""'),
   ],
   [
-    'AI page shows the privacy notice',
+    'AI page shows the privacy notice and both daily limits',
     html.includes('jangan kirim data pribadi atau sensitif') &&
-      html.includes('Maksimal 20 pesan per hari'),
+      html.includes('Maksimal 50 pesan per hari') &&
+      html.includes('Tempest maksimal 10'),
   ],
   ['AI page logs messages in a live region', html.includes('role="log"') && html.includes('aria-live="polite"')],
   ['AI page does not render markdown as HTML', !html.includes('dangerouslySetInnerHTML')],

@@ -20,10 +20,11 @@ import {
   type AiModelChoice,
 } from '../components/AiModelPicker'
 import { AiSidebar } from '../components/AiSidebar'
-import { ArrowUpIcon, MenuIcon, MessageIcon, SparkIcon } from '../components/icons'
+import { ArrowUpIcon, MenuIcon, MessageIcon } from '../components/icons'
 
 const MAX_MESSAGE = 2000
-const DEFAULT_LIMIT = 20
+const DEFAULT_LIMIT = 50
+const DEFAULT_TEMPEST_LIMIT = 10
 const SUGGESTIONS: StrKey[] = ['ai.suggest1', 'ai.suggest2', 'ai.suggest3', 'ai.suggest4']
 
 function errorMessage(error: unknown): string {
@@ -191,7 +192,7 @@ export function AiEmptyState({
       <div className="ai-welcome-head">
         <img src="/kaze-logo.png" alt="Kaze" className="ai-welcome-logo" />
         <span className="ai-welcome-pill">
-          <SparkIcon size={14} />
+          <img src="/kaze-mark.png" alt="" className="ai-pill-mark" aria-hidden="true" />
           {t('ai.heroPill')}
         </span>
         <h2>{name ? t('ai.greeting', { name }) : t('ai.greetingPlain')}</h2>
@@ -240,6 +241,8 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
   const [modelChoice, setModelChoice] = useState<AiModelChoice>(readModelChoice)
   const [limit, setLimit] = useState(DEFAULT_LIMIT)
   const [remaining, setRemaining] = useState<number | null>(null)
+  const [tempestLimit, setTempestLimit] = useState(DEFAULT_TEMPEST_LIMIT)
+  const [tempestRemaining, setTempestRemaining] = useState<number | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>(initialTheme)
   const endRef = useRef<HTMLDivElement | null>(null)
@@ -248,7 +251,9 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
   const loadSeqRef = useRef(0)
 
   const tiers = config?.tiers?.length ? config.tiers : FALLBACK_TIERS
-  const resolvedTier = resolveAiTier(tiers, modelChoice, config?.defaultTier ?? 'gale')
+  const effectiveChoice: AiModelChoice =
+    modelChoice === 'tempest' && tempestRemaining === 0 ? 'auto' : modelChoice
+  const resolvedTier = resolveAiTier(tiers, effectiveChoice, config?.defaultTier ?? 'gale')
   const loading = loadingList || loadingMessages
   const outOfQuota = remaining === 0
   const noTier = !resolvedTier
@@ -266,11 +271,20 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
         if (!active) return
         setConfig(nextConfig)
         setLimit(nextConfig.dailyLimit > 0 ? nextConfig.dailyLimit : DEFAULT_LIMIT)
+        setTempestLimit(
+          nextConfig.tempestLimit > 0 ? nextConfig.tempestLimit : DEFAULT_TEMPEST_LIMIT,
+        )
         setRemaining(
           typeof nextConfig.remaining === 'number' ? Math.max(0, nextConfig.remaining) : null,
         )
+        setTempestRemaining(
+          typeof nextConfig.tempestRemaining === 'number'
+            ? Math.max(0, nextConfig.tempestRemaining)
+            : null,
+        )
         setModelChoice((current) => {
           if (current === 'auto') return current
+          if (current === 'tempest' && nextConfig.tempestRemaining === 0) return 'auto'
           const chosen = nextConfig.tiers.find((tier) => tier.id === current)
           return chosen?.available ? current : 'auto'
         })
@@ -390,6 +404,13 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
       ])
       setRemaining(result.remaining)
       setLimit(result.limit)
+      if (result.tempestLimit > 0) setTempestLimit(result.tempestLimit)
+      if (typeof result.tempestRemaining === 'number') {
+        setTempestRemaining(Math.max(0, result.tempestRemaining))
+        if (result.tier === 'tempest' && result.tempestRemaining === 0) {
+          setModelChoice('auto')
+        }
+      }
 
       if (isNew) {
         skipLoadRef.current = result.conversationId
@@ -542,8 +563,10 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
         <div className="ai-composer-row">
           <div className="ai-composer-tools">
             <AiModelPicker
-              value={modelChoice}
+              value={effectiveChoice}
               tiers={tiers}
+              tempestLimit={tempestLimit}
+              tempestRemaining={tempestRemaining}
               disabled={composerDisabled || sending}
               openUp={!showEmpty}
               onChange={setModelChoice}
@@ -569,7 +592,7 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
       </form>
       <div className="ai-composer-foot">
         <p className="ai-notice" id="ai-notice">
-          {t('ai.notice', { limit })}
+          {t('ai.notice', { limit, tempestLimit })}
         </p>
       </div>
     </div>
@@ -657,7 +680,7 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
                       >
                         {message.role === 'assistant' ? (
                           <span className="ai-avatar" aria-hidden="true">
-                            <SparkIcon size={15} />
+                            <img src="/kaze-mark.png" alt="" className="ai-avatar-mark" />
                           </span>
                         ) : null}
                         <div className="ai-message-body">
@@ -688,7 +711,7 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
                 {sending ? (
                   <div className="ai-message ai-message-assistant">
                     <span className="ai-avatar" aria-hidden="true">
-                      <SparkIcon size={15} />
+                      <img src="/kaze-mark.png" alt="" className="ai-avatar-mark" />
                     </span>
                     <div className="ai-message-body">
                       <div className="ai-message-role">
