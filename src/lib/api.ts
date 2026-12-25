@@ -15,6 +15,11 @@ import type {
   AdvisorStudent,
   ItemComment,
   StudentState,
+  AiConfig,
+  AiConversation,
+  AiMessage,
+  AiReply,
+  AiTierId,
 } from './types'
 
 function requireClient() {
@@ -349,4 +354,86 @@ export async function addItemComment(itemId: string, body: string): Promise<Item
 
 export async function setCommentResolved(commentId: string, resolved: boolean): Promise<ItemComment[]> {
   return rpc<ItemComment[]>('set_comment_resolved', { p_comment_id: commentId, p_resolved: resolved })
+}
+
+export async function getAiConversations(): Promise<AiConversation[]> {
+  return rpc<AiConversation[]>('list_ai_conversations')
+}
+
+export async function getAiMessages(conversationId: string, limit = 50): Promise<AiMessage[]> {
+  return rpc<AiMessage[]>('get_ai_messages', {
+    p_conversation_id: conversationId,
+    p_limit: limit,
+  })
+}
+
+export async function renameAiConversation(
+  conversationId: string,
+  title: string,
+): Promise<AiConversation> {
+  return rpc<AiConversation>('rename_ai_conversation', {
+    p_id: conversationId,
+    p_title: title,
+  })
+}
+
+export async function deleteAiConversation(conversationId: string): Promise<boolean> {
+  return rpc<boolean>('delete_ai_conversation', { p_id: conversationId })
+}
+
+export async function clearAiMessages(): Promise<number> {
+  return rpc<number>('clear_ai_messages')
+}
+
+async function aiRequest(
+  message: string,
+  tier: AiTierId,
+  conversationId: string | null,
+): Promise<AiReply> {
+  const client = requireClient()
+  const { data } = await client.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('Sesi berakhir — silakan masuk lagi.')
+  const url = `${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/ai-chat`
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY as string,
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ message, tier, conversationId }),
+  })
+  const payload = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new Error(payload?.message || 'AI gagal menjawab. Coba lagi.')
+  }
+  return payload as AiReply
+}
+
+export async function getAiConfig(): Promise<AiConfig> {
+  const client = requireClient()
+  const { data } = await client.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('Sesi berakhir — silakan masuk lagi.')
+  const url = `${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/ai-chat`
+  const res = await fetch(url, {
+    headers: {
+      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY as string,
+      Authorization: `Bearer ${token}`,
+    },
+  })
+  const payload = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new Error(payload?.message || 'AI gagal dimuat. Coba lagi.')
+  }
+  return payload as AiConfig
+}
+
+export async function sendAiMessage(
+  message: string,
+  tier: AiTierId,
+  conversationId: string | null,
+): Promise<AiReply> {
+  return aiRequest(message, tier, conversationId)
 }

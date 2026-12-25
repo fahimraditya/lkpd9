@@ -53,6 +53,18 @@ const migration13 = readFileSync(
   new URL('../supabase/migrations/20261215001200_showcase_era_admin.sql', import.meta.url),
   'utf8',
 )
+const migration14 = readFileSync(
+  new URL('../supabase/migrations/20261225000000_ai_chat.sql', import.meta.url),
+  'utf8',
+)
+const migration15 = readFileSync(
+  new URL('../supabase/migrations/20261225000001_ai_tiers.sql', import.meta.url),
+  'utf8',
+)
+const migration16 = readFileSync(
+  new URL('../supabase/migrations/20261225000002_ai_sessions.sql', import.meta.url),
+  'utf8',
+)
 
 const db = new PGlite()
 const USER_A = '11111111-1111-4111-8111-111111111111'
@@ -132,6 +144,9 @@ await db.exec(migration10)
 await db.exec(migration11)
 await db.exec(migration12)
 await db.exec(migration13)
+await db.exec(migration14)
+await db.exec(migration15)
+await db.exec(migration16)
 
 // Authentication and onboarding ------------------------------------------------
 
@@ -866,6 +881,136 @@ assert(
   dewi.subjects.includes('History') && dewi.subjects.includes('Physics'),
   'superadmin assigns multiple advisor subjects',
 )
+
+// AI Assistant: conversations, history and quota are scoped to the signed-in user.
+assert(
+  (await callAs<any[]>(USER_A, 'list_ai_conversations')).length === 0,
+  'new user starts with no AI conversations',
+)
+assert((await callAs<number>(USER_A, 'get_ai_usage_today')) === 0, 'AI usage starts at zero')
+await expectFailure(
+  () => callAs(USER_A, 'record_ai_exchange', ['', 'balasan']),
+  'Pesan harus 1 sampai 2000 karakter',
+)
+const aiFirst = await callAs<{ conversation_id: string; title: string }>(
+  USER_A,
+  'record_ai_exchange',
+  ['Apa itu RQ?', 'Research Question adalah pertanyaan riset.'],
+)
+assert(typeof aiFirst.conversation_id === 'string', 'first AI exchange creates a conversation')
+assert(aiFirst.title === 'Apa itu RQ?', 'conversation title starts from the first message')
+const aiHistory = await callAs<any[]>(USER_A, 'get_ai_messages', [aiFirst.conversation_id, 10])
+assert(aiHistory.length === 2, 'AI exchange stores user and assistant messages')
+assert(
+  aiHistory[0].role === 'user' && aiHistory[1].role === 'assistant',
+  'AI history is ordered oldest to newest',
+)
+assert((await callAs<number>(USER_A, 'get_ai_usage_today')) === 1, 'AI usage counts user messages only')
+const aiList = await callAs<any[]>(USER_A, 'list_ai_conversations')
+assert(aiList.length === 1 && aiList[0].message_count === 2, 'conversation list reports message counts')
+assert(
+  (await callAs<any[]>(USER_B, 'list_ai_conversations')).length === 0,
+  'AI conversations are private to their owner',
+)
+assert((await callAs<number>(USER_B, 'get_ai_usage_today')) === 0, 'AI quota is per user')
+await expectFailure(
+  () => callAs(USER_B, 'get_ai_messages', [aiFirst.conversation_id, 10]),
+  'Percakapan tidak ditemukan',
+)
+await expectFailure(
+  () => callAs(USER_B, 'rename_ai_conversation', [aiFirst.conversation_id, 'Ambil alih']),
+  'Percakapan tidak ditemukan',
+)
+await expectFailure(
+  () => callAs(USER_B, 'delete_ai_conversation', [aiFirst.conversation_id]),
+  'Percakapan tidak ditemukan',
+)
+
+const aiFollowUp = await callAs<{ conversation_id: string }>(USER_A, 'record_ai_exchange', [
+  'Lanjut',
+  'Baik.',
+  'gale',
+  'gemini-3.5-flash-lite',
+  'google',
+  aiFirst.conversation_id,
+])
+assert(aiFollowUp.conversation_id === aiFirst.conversation_id, 'follow-ups stay in the same conversation')
+assert(
+  (await callAs<any[]>(USER_A, 'get_ai_messages', [aiFirst.conversation_id, 10])).length === 4,
+  'follow-ups append to the chosen conversation',
+)
+assert((await callAs<number>(USER_A, 'get_ai_usage_today')) === 2, 'AI usage counts every user message')
+const renamed = await callAs<{ title: string }>(USER_A, 'rename_ai_conversation', [
+  aiFirst.conversation_id,
+  '  Riset   saya  ',
+])
+assert(renamed.title === 'Riset saya', 'renaming trims and collapses whitespace')
+await expectFailure(
+  () => callAs(USER_A, 'rename_ai_conversation', [aiFirst.conversation_id, '   ']),
+  'Judul percakapan harus 1 sampai 120 karakter',
+)
+
+const aiSecond = await callAs<{ conversation_id: string }>(USER_A, 'record_ai_exchange', [
+  'Pertanyaan lain',
+  'Jawaban lain.',
+])
+assert(
+  aiSecond.conversation_id !== aiFirst.conversation_id,
+  'a new message without a conversation starts a new chat',
+)
+const aiListTwo = await callAs<any[]>(USER_A, 'list_ai_conversations')
+assert(
+  aiListTwo.length === 2 && aiListTwo[0].id === aiSecond.conversation_id,
+  'conversations are ordered by latest activity',
+)
+assert(
+  (await callAs<any[]>(USER_A, 'get_ai_messages', [aiSecond.conversation_id, 10])).length === 2,
+  'history is scoped to the chosen conversation',
+)
+assert(
+  (await callAs<boolean>(USER_A, 'delete_ai_conversation', [aiFirst.conversation_id])) === true,
+  'delete removes one conversation',
+)
+await expectFailure(
+  () => callAs(USER_A, 'get_ai_messages', [aiFirst.conversation_id, 10]),
+  'Percakapan tidak ditemukan',
+)
+assert(
+  (await callAs<any[]>(USER_A, 'list_ai_conversations'))[0].id === aiSecond.conversation_id,
+  'other conversations survive delete',
+)
+
+await expectFailure(
+  () => callAs(USER_A, 'record_ai_exchange', ['Halo', 'Hai', 'tsunami']),
+  'Tingkat AI tidak dikenal',
+)
+await expectFailure(
+  () => callAs(USER_A, 'record_ai_exchange', ['Halo', 'Hai', 'gale', 'model', 'openai']),
+  'Provider AI tidak dikenal',
+)
+await callAs(USER_A, 'record_ai_exchange', [
+  'Halo',
+  'Hai',
+  'tempest',
+  '@cf/openai/gpt-oss-120b',
+  'cloudflare',
+  aiSecond.conversation_id,
+])
+const aiTiered = await callAs<any[]>(USER_A, 'get_ai_messages', [aiSecond.conversation_id, 10])
+assert(
+  aiTiered.length === 4 &&
+    aiTiered[2].tier === 'tempest' &&
+    aiTiered[2].provider === 'cloudflare' &&
+    aiTiered[2].model === '@cf/openai/gpt-oss-120b',
+  'AI exchange stores tier, model, and provider',
+)
+const aiCleared = await callAs<number>(USER_A, 'clear_ai_messages')
+assert(aiCleared === 4, 'clearing AI history deletes only own messages')
+assert(
+  (await callAs<any[]>(USER_A, 'list_ai_conversations')).length === 0,
+  'clearing AI history removes all conversations',
+)
+assert((await callAs<number>(USER_A, 'get_ai_usage_today')) === 0, 'clearing AI history resets quota')
 
 await db.close()
 console.log(`Database checks passed: ${passed} assertions`)

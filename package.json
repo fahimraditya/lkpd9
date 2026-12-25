@@ -13,6 +13,8 @@
     "test:onboarding": "bun scripts/check-onboarding.tsx",
     "test:settings": "bun scripts/check-settings.tsx",
     "test:leaderboard": "bun scripts/check-leaderboard.tsx",
+    "test:ai": "bun scripts/check-ai-chat.tsx",
+    "test:ai-edge": "bun scripts/check-ai-edge.ts",
     "admin:supabase": "bun scripts/supabase-admin.ts"
   },
   "dependencies": {

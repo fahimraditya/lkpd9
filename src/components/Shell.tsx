@@ -8,6 +8,7 @@ import {
   LayersIcon,
   MenuIcon,
   SlidersIcon,
+  SparkIcon,
   TrophyIcon,
   UsersIcon,
 } from './icons'
@@ -33,6 +34,7 @@ const NAV: { key: string; href: string; labelKey: StrKey; Icon: typeof BookIcon 
   { key: 'my-ia', href: '#/my-ia', labelKey: 'nav.myia', Icon: BookIcon },
   { key: 'subjects', href: '#/subjects', labelKey: 'nav.subject', Icon: LayersIcon },
   { key: 'leaderboard', href: '#/leaderboard', labelKey: 'nav.leaderboard', Icon: TrophyIcon },
+  { key: 'ai', href: '#/ai', labelKey: 'nav.ai', Icon: SparkIcon },
   { key: 'advisor', href: '#/advisor', labelKey: 'nav.myia', Icon: UsersIcon },
 ]
 

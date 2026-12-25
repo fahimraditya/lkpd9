@@ -11,6 +11,10 @@ import { readFileSync } from 'node:fs'
 //   bun scripts/supabase-admin.ts auth-get
 //   bun scripts/supabase-admin.ts auth-set --site-url https://site
 //        --redirect https://site/** --redirect http://127.0.0.1:5173/**
+//   bun scripts/supabase-admin.ts ai-key <GEMINI_API_KEY> [GEMINI_MODEL]
+//   CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... \
+//     bun scripts/supabase-admin.ts ai-cloudflare [BREEZE_MODEL] [TEMPEST_MODEL]
+//   bun scripts/supabase-admin.ts ai-deploy
 
 const token = process.env.SUPABASE_ACCESS_TOKEN
 
@@ -44,11 +48,63 @@ async function runSql(ref: string, query: string): Promise<unknown> {
   })
 }
 
+async function setSecrets(ref: string, values: Record<string, string>): Promise<void> {
+  const existing = (await mgmt(`/v1/projects/${ref}/secrets`)) as { name: string }[]
+  const names = Object.keys(values)
+  const stale = names.filter((name) => existing.some((secret) => secret.name === name))
+  if (stale.length > 0) {
+    await mgmt(`/v1/projects/${ref}/secrets`, {
+      method: 'DELETE',
+      body: JSON.stringify(stale),
+    })
+  }
+  await mgmt(`/v1/projects/${ref}/secrets`, {
+    method: 'POST',
+    body: JSON.stringify(names.map((name) => ({ name, value: values[name] }))),
+  })
+}
+
+async function deployAiChat(ref: string): Promise<'created' | 'updated'> {
+  const body = readFileSync(
+    new URL('../supabase/functions/ai-chat/index.ts', import.meta.url),
+    'utf8',
+  )
+  const payload = JSON.stringify({
+    name: 'AI Assistant',
+    body,
+    verify_jwt: true,
+  })
+  try {
+    await mgmt(`/v1/projects/${ref}/functions/ai-chat`)
+    await mgmt(`/v1/projects/${ref}/functions/ai-chat`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    return 'updated'
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.includes('-> 404')) throw error
+    await mgmt(`/v1/projects/${ref}/functions`, {
+      method: 'POST',
+      body: JSON.stringify({
+        slug: 'ai-chat',
+        verify_jwt: true,
+        ...JSON.parse(payload),
+      }),
+    })
+    return 'created'
+  }
+}
+
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2)
-  if (!command || !['check', 'apply', 'auth-get', 'auth-set'].includes(command)) {
+  if (
+    !command ||
+    !['check', 'apply', 'auth-get', 'auth-set', 'ai-key', 'ai-cloudflare', 'ai-deploy'].includes(
+      command,
+    )
+  ) {
     console.error(
-      'Usage: bun scripts/supabase-admin.ts <check|apply <file.sql>|auth-get|auth-set --site-url <url> [--redirect <url>]...>',
+      'Usage: bun scripts/supabase-admin.ts <check|apply <file.sql>|auth-get|auth-set --site-url <url> [--redirect <url>]...|ai-key <GEMINI_API_KEY> [GEMINI_MODEL]|ai-cloudflare [BREEZE_MODEL] [TEMPEST_MODEL]|ai-deploy>',
     )
     process.exit(1)
   }
@@ -72,9 +128,69 @@ async function main(): Promise<void> {
                  where table_schema = 'private' and table_name = 'profiles'
                    and column_name = 'last_seen_at') as last_seen_exists,
          (select count(*) from private.advisor_subjects) as junction_rows,
-         (select count(*) from private.profiles where is_advisor) as advisor_profiles`,
+         (select count(*) from private.profiles where is_advisor) as advisor_profiles,
+         (to_regclass('private.ai_messages') is not null) as ai_messages_table_exists,
+         exists (select 1 from information_schema.columns
+                 where table_schema = 'private' and table_name = 'ai_messages'
+                   and column_name = 'tier') as ai_tier_column_exists,
+         (to_regclass('private.ai_conversations') is not null) as ai_conversations_table_exists,
+         exists (select 1 from information_schema.columns
+                 where table_schema = 'private' and table_name = 'ai_messages'
+                   and column_name = 'conversation_id') as ai_conversation_column_exists,
+         exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                 where n.nspname = 'public' and p.proname = 'list_ai_conversations') as ai_sessions_rpc_exists,
+         exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                 where n.nspname = 'public' and p.proname = 'record_ai_exchange'
+                   and p.pronargs = 6) as ai_rpc_v3_exists`,
     )
     console.log(JSON.stringify(rows, null, 2))
+    return
+  }
+
+  if (command === 'ai-key') {
+    const key = args[0]?.trim()
+    if (!key) {
+      console.error('ai-key needs the Gemini API key: bun run admin:supabase ai-key <GEMINI_API_KEY> [GEMINI_MODEL]')
+      process.exit(1)
+    }
+    const values: Record<string, string> = { GEMINI_API_KEY: key }
+    if (args[1]?.trim()) values.GEMINI_MODEL = args[1].trim()
+    await setSecrets(ref, values)
+    console.log(
+      `AI secrets tersimpan di project ${ref}: ${Object.keys(values).join(', ')} (nilai tidak ditampilkan)`,
+    )
+    return
+  }
+
+  if (command === 'ai-cloudflare') {
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim()
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim()
+    if (!accountId || !apiToken) {
+      console.error(
+        'ai-cloudflare butuh env CLOUDFLARE_ACCOUNT_ID dan CLOUDFLARE_API_TOKEN. Export dulu di shell yang sama.',
+      )
+      process.exit(1)
+    }
+    if (!/^[a-f0-9]{32}$/i.test(accountId)) {
+      console.error('CLOUDFLARE_ACCOUNT_ID harus 32 karakter hex.')
+      process.exit(1)
+    }
+    const values: Record<string, string> = {
+      CLOUDFLARE_ACCOUNT_ID: accountId,
+      CLOUDFLARE_API_TOKEN: apiToken,
+    }
+    if (args[0]?.trim()) values.CLOUDFLARE_BREEZE_MODEL = args[0].trim()
+    if (args[1]?.trim()) values.CLOUDFLARE_TEMPEST_MODEL = args[1].trim()
+    await setSecrets(ref, values)
+    console.log(
+      `AI Cloudflare secrets tersimpan di project ${ref}: ${Object.keys(values).join(', ')} (nilai tidak ditampilkan)`,
+    )
+    return
+  }
+
+  if (command === 'ai-deploy') {
+    const result = await deployAiChat(ref)
+    console.log(`Edge Function ai-chat ${result === 'created' ? 'dibuat' : 'diperbarui'} di project ${ref}`)
     return
   }
 

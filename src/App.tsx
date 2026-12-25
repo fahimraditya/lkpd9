@@ -33,9 +33,10 @@ import { Leaderboard } from './pages/Leaderboard'
 import { Advisor } from './pages/Advisor'
 import { Admin } from './pages/Admin'
 import { Settings } from './pages/Settings'
+import { AiChat } from './pages/AiChat'
 
 interface RouteState {
-  name: 'dashboard' | 'my-ia' | 'subjects' | 'subject' | 'leaderboard' | 'advisor' | 'settings' | 'admin'
+  name: 'dashboard' | 'my-ia' | 'subjects' | 'subject' | 'leaderboard' | 'advisor' | 'settings' | 'admin' | 'ai'
   subject: string | null
   tab: string | null
 }
@@ -48,6 +49,7 @@ function parseRoute(): RouteState {
     return { name: 'subjects', subject: null, tab: null }
   }
   if (parts[0] === 'leaderboard') return { name: 'leaderboard', subject: null, tab: null }
+  if (parts[0] === 'ai') return { name: 'ai', subject: null, tab: null }
   if (parts[0] === 'advisor') return { name: 'advisor', subject: null, tab: null }
   if (parts[0] === 'settings') return { name: 'settings', subject: null, tab: null }
   if (parts[0] === 'admin') return { name: 'admin', subject: null, tab: null }
@@ -233,6 +235,16 @@ export function App() {
     signOut: async () => {
       await signOut()
     },
+  }
+
+  if (route.name === 'ai') {
+    return (
+      <AiChat
+        displayName={displayName}
+        isAdvisor={state.profile.is_advisor}
+        isSuperadmin={state.profile.is_superadmin}
+      />
+    )
   }
 
   return (

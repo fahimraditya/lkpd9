@@ -270,3 +270,45 @@ export interface StudentState {
   workspace: Workspace | null
   comments: ItemComment[]
 }
+
+export type AiTierId = 'breeze' | 'gale' | 'tempest'
+
+export interface AiConversation {
+  id: string
+  title: string
+  created_at?: string
+  updated_at?: string
+  message_count?: number
+}
+
+export interface AiMessage {
+  id: string
+  conversation_id?: string | null
+  role: 'user' | 'assistant'
+  content: string
+  created_at: string
+  tier?: AiTierId | null
+}
+
+export interface AiTierConfig {
+  id: AiTierId
+  name: string
+  available: boolean
+}
+
+export interface AiConfig {
+  tiers: AiTierConfig[]
+  defaultTier: AiTierId | null
+  dailyLimit: number
+  remaining: number | null
+}
+
+export interface AiReply {
+  reply: string
+  tier: AiTierId
+  tierName: string
+  remaining: number
+  limit: number
+  conversationId: string
+  conversationTitle: string
+}
