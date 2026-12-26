@@ -1,17 +1,17 @@
 # Graph Report - LKPD9  (2026-12-26)
 
 ## Corpus Check
-- 68 files · ~370,424 words
+- 68 files · ~370,366 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .example 1, .lock 1)
 
 ## Summary
-- 869 nodes · 2031 edges · 37 communities (34 shown, 3 thin omitted)
+- 869 nodes · 2029 edges · 33 communities (30 shown, 3 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7063e444`
+- Built from commit: `9a986bc2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,11 +27,10 @@
 - 20261215001200_showcase_era_admin.sql
 - vite-env.d.ts
 - types.ts
-- AiChat.tsx
 - assert
 - private.workspaces
 - private.workspaces
-- check-ai-chat.tsx
+- AiChat.tsx
 - subjects.ts
 - 20261215001100_advisor_platform.sql
 - icons.tsx
@@ -40,18 +39,15 @@
 - auth.users
 - keep-alive.yml
 - Admin.tsx
-- Shell.tsx
 - AdvisorStudents.tsx
 - index.ts
 - private.ai_messages
-- lang.tsx
 - Dashboard.tsx
 - MyIa.tsx
 - Subject.tsx
 - format.ts
 - SlotEditor
 - useLang
-- renderRich
 
 ## God Nodes (most connected - your core abstractions)
 1. `private.workspaces` - 52 edges
@@ -60,7 +56,7 @@
 4. `useLang()` - 47 edges
 5. `App()` - 37 edges
 6. `Base()` - 34 edges
-7. `AiChat()` - 32 edges
+7. `AiChat()` - 31 edges
 8. `Advisor()` - 30 edges
 9. `private.advisor_requests` - 24 edges
 10. `react` - 23 edges
@@ -68,19 +64,19 @@
 ## Surprising Connections (you probably didn't know these)
 - `render()` --calls--> `MyIa()`  [EXTRACTED]
   scripts/check-myia-render.tsx → src/pages/MyIa.tsx
-- `LoginScreen()` --indirect_call--> `BookIcon()`  [INFERRED]
-  src/components/LoginScreen.tsx → src/components/icons.tsx
-- `LoginScreen()` --indirect_call--> `LayersIcon()`  [INFERRED]
-  src/components/LoginScreen.tsx → src/components/icons.tsx
-- `LoginScreen()` --indirect_call--> `TrophyIcon()`  [INFERRED]
-  src/components/LoginScreen.tsx → src/components/icons.tsx
 - `pickScheme()` --calls--> `applyColorScheme()`  [EXTRACTED]
   src/pages/Settings.tsx → src/lib/theme.ts
+- `onStorage()` --calls--> `storedColorScheme()`  [EXTRACTED]
+  src/pages/Settings.tsx → src/lib/theme.ts
+- `Settings()` --indirect_call--> `systemPrefersDark()`  [INFERRED]
+  src/pages/Settings.tsx → src/lib/theme.ts
+- `LoginScreen()` --indirect_call--> `UsersIcon()`  [INFERRED]
+  src/components/LoginScreen.tsx → src/components/icons.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (37 total, 3 thin omitted)
+## Communities (33 total, 3 thin omitted)
 
 ### Community 0 - "check-onboarding.tsx"
 Cohesion: 0.11
@@ -122,10 +118,6 @@ Nodes (16): advisor_showcases_subject_idx, private.advisor_showcases, private.ap
 Cohesion: 0.09
 Nodes (21): ERA_KEYS, ActivityDay, AdvisorEligibility, AdvisorMessage, AdvisorRequest, AdvisorSummary, AiConfig, AiMessage (+13 more)
 
-### Community 12 - "AiChat.tsx"
-Cohesion: 0.15
-Nodes (21): react, deleteAiConversation(), getAiConfig(), getAiConversations(), getAiMessages(), renameAiConversation(), sendAiMessage(), applyColorScheme() (+13 more)
-
 ### Community 14 - "private.workspaces"
 Cohesion: 0.14
 Nodes (27): private.milestones, private.workspaces, public.add_milestone(), public.add_source(), public.set_milestone_done(), public.set_draft_url(), public.set_research_question(), item_comments_item_idx (+19 more)
@@ -134,9 +126,9 @@ Nodes (27): private.milestones, private.workspaces, public.add_milestone(), publ
 Cohesion: 0.07
 Nodes (18): framework_items_section_idx, framework_items_workspace_idx, framework_sections_workspace_idx, milestones_workspace_idx, private.add_event(), private.framework_items, private.framework_sections, private.progress_events (+10 more)
 
-### Community 16 - "check-ai-chat.tsx"
-Cohesion: 0.09
-Nodes (27): aiStyleSource, checks, empty, html, pickerSource, pickerTempest, shell, sidebar (+19 more)
+### Community 16 - "AiChat.tsx"
+Cohesion: 0.07
+Nodes (50): aiStyleSource, checks, empty, html, pickerSource, pickerTempest, shell, sidebar (+42 more)
 
 ### Community 17 - "subjects.ts"
 Cohesion: 0.17
@@ -147,8 +139,8 @@ Cohesion: 0.10
 Nodes (23): public.delete_milestone(), private.advisor_allowlist, private.advisor_allowlisted(), public.set_advisor_opt_in(), public.get_active_users(), public.get_top_advisors(), public.get_my_advisor_eligibility(), private.advisor_covers_any() (+15 more)
 
 ### Community 19 - "icons.tsx"
-Cohesion: 0.15
-Nodes (27): AiSidebar(), Props, ArrowLeftIcon(), ArrowUpIcon(), Base(), BriefcaseIcon(), ChartIcon(), CloseIcon() (+19 more)
+Cohesion: 0.07
+Nodes (52): react, AiSidebar(), Props, ArrowLeftIcon(), Base(), BriefcaseIcon(), ChartIcon(), CheckIcon() (+44 more)
 
 ### Community 20 - "Settings"
 Cohesion: 0.12
@@ -170,10 +162,6 @@ Nodes (11): jobs, ping, name, on, schedule, workflow_dispatch, runs-on, steps (+
 Cohesion: 0.22
 Nodes (16): getAppEra(), listAllShowcasesAdmin(), listProfilesAdmin(), setAdvisorSubjectsAdmin(), setAppEra(), setShowcasePublished(), AdminProfile, ShowcaseSlot (+8 more)
 
-### Community 25 - "Shell.tsx"
-Cohesion: 0.22
-Nodes (12): KazeIcon(), LogoutIcon(), MenuIcon(), SlidersIcon(), UsersIcon(), ProfileMenu(), Props, NAV (+4 more)
-
 ### Community 26 - "AdvisorStudents.tsx"
 Cohesion: 0.23
 Nodes (16): addItemComment(), getAdvisorStudents(), getStudentWorkspace(), replyConsultation(), setCommentResolved(), AdvisorStudent, Consultation, ItemComment (+8 more)
@@ -185,10 +173,6 @@ Nodes (21): AiMessage, allowedOrigins(), availableTiers(), busyMessage(), callCl
 ### Community 28 - "private.ai_messages"
 Cohesion: 0.12
 Nodes (17): ai_messages_user_created_idx, private.ai_messages, public.clear_ai_messages(), public.get_ai_messages(), public.get_ai_usage_today(), public.record_ai_exchange(), public.get_ai_messages(), ai_conversations_user_updated_idx (+9 more)
-
-### Community 29 - "lang.tsx"
-Cohesion: 0.18
-Nodes (10): Dict, EN, ID, Lang, LangContext, LangContextValue, LangProvider(), STR (+2 more)
 
 ### Community 30 - "Dashboard.tsx"
 Cohesion: 0.27
@@ -214,17 +198,13 @@ Nodes (9): aiRequest(), removeShowcaseFile(), requireClient(), saveShowcaseSumma
 Cohesion: 0.38
 Nodes (5): useLang(), CommentBlock(), CommentForm(), StudentDraft(), MilestonePanel()
 
-### Community 36 - "renderRich"
-Cohesion: 0.80
-Nodes (5): renderInline(), renderRich(), flushAll(), flushList(), flushPara()
-
 ## Knowledge Gaps
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `AiChat.tsx` to `check-onboarding.tsx`, `Leaderboard.tsx`, `api.ts`, `package.json`, `Subject.tsx`, `LoginScreen.tsx`, `types.ts`, `check-ai-chat.tsx`, `icons.tsx`, `Advisor.tsx`, `Admin.tsx`, `Shell.tsx`, `AdvisorStudents.tsx`, `lang.tsx`, `Dashboard.tsx`, `MyIa.tsx`?**
+- **Why does `react` connect `icons.tsx` to `check-onboarding.tsx`, `Leaderboard.tsx`, `api.ts`, `package.json`, `Subject.tsx`, `LoginScreen.tsx`, `types.ts`, `AiChat.tsx`, `Advisor.tsx`, `Admin.tsx`, `AdvisorStudents.tsx`, `Dashboard.tsx`, `MyIa.tsx`?**
   _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Should `check-onboarding.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.11375661375661375 - nodes in this community are weakly interconnected._
@@ -232,7 +212,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Should `Leaderboard.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.10685483870967742 - nodes in this community are weakly interconnected._
-- **Why does `useLang()` connect `useLang` to `check-onboarding.tsx`, `Leaderboard.tsx`, `api.ts`, `LoginScreen.tsx`, `types.ts`, `AiChat.tsx`, `check-ai-chat.tsx`, `subjects.ts`, `icons.tsx`, `Settings`, `Advisor.tsx`, `Admin.tsx`, `Shell.tsx`, `AdvisorStudents.tsx`, `lang.tsx`, `Dashboard.tsx`, `MyIa.tsx`, `Subject.tsx`, `SlotEditor`?**
+- **Why does `useLang()` connect `useLang` to `check-onboarding.tsx`, `Leaderboard.tsx`, `SlotEditor`, `Subject.tsx`, `api.ts`, `LoginScreen.tsx`, `types.ts`, `AiChat.tsx`, `subjects.ts`, `icons.tsx`, `Settings`, `Advisor.tsx`, `Admin.tsx`, `AdvisorStudents.tsx`, `Dashboard.tsx`, `MyIa.tsx`?**
   _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.050170068027210885 - nodes in this community are weakly interconnected._

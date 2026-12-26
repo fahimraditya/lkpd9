@@ -140,9 +140,9 @@
     "semantic_hash": ""
   },
   "src/style.css": {
-    "mtime": 1798253624.0836046,
-    "seen": 1798253642.270526,
-    "ast_hash": "78ee11ed6489fc7c5f6409fee9ef0d6f",
+    "mtime": 1798254332.6591508,
+    "seen": 1798254353.1754198,
+    "ast_hash": "a3c8a10b0f5a763a20b5ba1a3c01ec42",
     "semantic_hash": ""
   },
   "src/vite-env.d.ts": {
@@ -1628,9 +1628,9 @@
     "semantic_hash": ""
   },
   "src/lib/lang.tsx": {
-    "mtime": 1798210647.4864447,
-    "seen": 1798210810.012765,
-    "ast_hash": "36a16c7ada271323d723cae6f61ea277",
+    "mtime": 1798254324.2743647,
+    "seen": 1798254353.175404,
+    "ast_hash": "3c7d280bd6d866ca438c26756877e5fb",
     "semantic_hash": ""
   },
   ".github/workflows/keep-alive.yml": {
@@ -1784,15 +1784,15 @@
     "semantic_hash": ""
   },
   "scripts/check-ai-chat.tsx": {
-    "mtime": 1798253631.1440601,
-    "seen": 1798253642.2704809,
-    "ast_hash": "54d74bcb645cbb7b1ac3d85a0c8609bb",
+    "mtime": 1798254341.5303953,
+    "seen": 1798254353.175376,
+    "ast_hash": "ea200aea7a4eb9e1f14bc549e9f5eacc",
     "semantic_hash": ""
   },
   "src/pages/AiChat.tsx": {
-    "mtime": 1798210666.1997852,
-    "seen": 1798210810.012775,
-    "ast_hash": "ba284fcc5f2266201af9e3737f9c4316",
+    "mtime": 1798254324.2673976,
+    "seen": 1798254353.175414,
+    "ast_hash": "4be49b8e606b3c9e997e384ddbb890fa",
     "semantic_hash": ""
   },
   "supabase/functions/ai-chat/index.ts": {

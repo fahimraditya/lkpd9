@@ -20,7 +20,7 @@ import {
   type AiModelChoice,
 } from '../components/AiModelPicker'
 import { AiSidebar } from '../components/AiSidebar'
-import { ArrowUpIcon, MenuIcon, MessageIcon } from '../components/icons'
+import { ArrowUpIcon, MenuIcon } from '../components/icons'
 
 const MAX_MESSAGE = 2000
 const DEFAULT_LIMIT = 50
@@ -525,13 +525,6 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
       ) : null}
 
       <form className="ai-composer-card" onSubmit={submit}>
-        <div className="ai-composer-tabs" aria-hidden="true">
-          <span className="ai-composer-tab is-active">
-            <MessageIcon size={15} />
-            {t('ai.chatTab')}
-          </span>
-        </div>
-
         <label className="sr-only" htmlFor="ai-input">
           {t('ai.placeholder')}
         </label>
@@ -573,7 +566,6 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
             />
           </div>
           <div className="ai-composer-actions">
-            <span className="ai-keyhint">{t('ai.hint')}</span>
             <button
               type="submit"
               className="ai-send"

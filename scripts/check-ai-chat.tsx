@@ -116,9 +116,20 @@ const checks: [string, boolean][] = [
   ],
   [
     'AI page shows the privacy notice and both daily limits',
-    html.includes('jangan kirim data pribadi atau sensitif') &&
-      html.includes('Maksimal 50 pesan per hari') &&
-      html.includes('Tempest maksimal 10'),
+    html.includes('Jangan kirim data pribadi atau sensitif') &&
+      html.includes('Batas 50 pesan per hari, 10 untuk Tempest'),
+  ],
+  [
+    'AI page drops keyboard hints and dotted microcopy',
+    !html.includes('Enter untuk kirim') &&
+      !html.includes('ai-keyhint') &&
+      !html.includes('·') &&
+      !html.includes('ai-composer-tabs'),
+  ],
+  [
+    'composer dock fills its background and aligns with the message column',
+    /\.ai-dock\s*\{[^}]*background:\s*var\(--surface\)/.test(aiStyleSource) &&
+      /\.ai-dock \.ai-composer\s*\{\s*max-width:\s*840px;/.test(aiStyleSource),
   ],
   ['AI page logs messages in a live region', html.includes('role="log"') && html.includes('aria-live="polite"')],
   ['AI page does not render markdown as HTML', !html.includes('dangerouslySetInnerHTML')],

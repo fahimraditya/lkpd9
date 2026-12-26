@@ -5193,14 +5193,6 @@ body {
   color: var(--muted);
 }
 
-.ai-keyhint {
-  flex: none;
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
 @media (max-width: 720px) {
   .ai-head {
     flex-direction: column;
@@ -5280,9 +5272,6 @@ body {
     gap: 4px;
   }
 
-  .ai-keyhint {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5788,7 +5777,9 @@ body {
 
 .ai-dock {
   flex: none;
-  padding: 0 clamp(16px, 4vw, 40px) 12px;
+  padding: 12px clamp(16px, 4vw, 40px) max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface);
 }
 
 .ai-dock .ai-composer,
@@ -5799,6 +5790,10 @@ body {
   padding: 0;
   border-top: 0;
   background: transparent;
+}
+
+.ai-dock .ai-composer {
+  max-width: 840px;
 }
 
 .ai-welcome {
@@ -5907,28 +5902,6 @@ body {
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--blue) 12%, transparent),
     0 8px 24px rgba(20, 43, 74, 0.06);
-}
-
-.ai-composer-tabs {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 2px;
-}
-
-.ai-composer-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
-  border-radius: 8px;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.ai-composer-tab.is-active {
-  background: color-mix(in srgb, var(--tint) 70%, transparent);
-  color: var(--navy);
 }
 
 .ai-composer-card .ai-input {
@@ -6401,15 +6374,11 @@ body {
   }
 
   .ai-dock {
-    padding: 0 12px 10px;
+    padding: 10px 14px max(10px, env(safe-area-inset-bottom));
   }
 
   .ai-composer-row {
     flex-wrap: wrap;
-  }
-
-  .ai-composer .ai-keyhint {
-    display: none;
   }
 
   .ai-composer .ai-send {
