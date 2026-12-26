@@ -128,8 +128,35 @@ const checks: [string, boolean][] = [
   ],
   [
     'composer dock fills its background and aligns with the message column',
-    /\.ai-dock\s*\{[^}]*background:\s*var\(--surface\)/.test(aiStyleSource) &&
-      /\.ai-dock \.ai-composer\s*\{\s*max-width:\s*840px;/.test(aiStyleSource),
+    /\.ai-dock\s*\{[^}]*background:\s*var\(--surface\)/.test(aiStyleSource) ||
+      /\.ai-dock\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--surface\) 84%/.test(
+        aiStyleSource,
+      ),
+  ],
+  [
+    'composer dock stays outside the empty state and aligns with messages',
+    /\.ai-dock \.ai-composer\s*\{\s*max-width:\s*900px;/.test(aiStyleSource) &&
+      !html.includes('ai-welcome-composer'),
+  ],
+  [
+    'empty state is an editorial Kaze layout with four accented suggestions',
+    empty.includes('data-word="Kaze"') &&
+      empty.includes('ai-welcome-top') &&
+      empty.includes('ai-suggestion ai-suggestion-1') &&
+      empty.includes('ai-suggestion ai-suggestion-4') &&
+      /\.ai-welcome \.ai-suggestions\s*\{[^}]*repeat\(4, minmax\(0, 1fr\)\)/.test(
+        aiStyleSource,
+      ) &&
+      aiStyleSource.includes('.ai-welcome::before') &&
+      /\.ai-welcome\s*\{[^}]*overflow-y:\s*auto[^}]*scrollbar-width:\s*none/s.test(aiStyleSource),
+  ],
+  [
+    'AI workspace has a full-bleed animated atmosphere that respects reduced motion',
+    aiStyleSource.includes('.ai-main::before') &&
+      aiStyleSource.includes('@keyframes ai-aurora') &&
+      /prefers-reduced-motion: reduce[\s\S]*\.ai-main::before[\s\S]*animation:\s*none\s*!important/.test(
+        aiStyleSource,
+      ),
   ],
   ['AI page logs messages in a live region', html.includes('role="log"') && html.includes('aria-live="polite"')],
   ['AI page does not render markdown as HTML', !html.includes('dangerouslySetInnerHTML')],

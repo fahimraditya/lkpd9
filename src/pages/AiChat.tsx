@@ -188,13 +188,15 @@ export function AiEmptyState({
 }) {
   const { t } = useLang()
   return (
-    <div className="ai-welcome">
+    <div className="ai-welcome" data-word="Kaze">
       <div className="ai-welcome-head">
-        <img src="/kaze-logo.png" alt="Kaze" className="ai-welcome-logo" />
-        <span className="ai-welcome-pill">
-          <img src="/kaze-mark.png" alt="" className="ai-pill-mark" aria-hidden="true" />
-          {t('ai.heroPill')}
-        </span>
+        <div className="ai-welcome-top">
+          <img src="/kaze-logo.png" alt="Kaze" className="ai-welcome-logo" />
+          <span className="ai-welcome-pill">
+            <img src="/kaze-mark.png" alt="" className="ai-pill-mark" aria-hidden="true" />
+            {t('ai.heroPill')}
+          </span>
+        </div>
         <h2>{name ? t('ai.greeting', { name }) : t('ai.greetingPlain')}</h2>
         <p>{t('ai.emptyBody')}</p>
       </div>
@@ -206,7 +208,7 @@ export function AiEmptyState({
           <button
             key={key}
             type="button"
-            className="ai-suggestion"
+            className={`ai-suggestion ai-suggestion-${index + 1}`}
             onClick={() => onPick(t(key))}
           >
             <span className="ai-suggestion-top" aria-hidden="true">
@@ -647,89 +649,82 @@ export function AiChat({ displayName = '', isAdvisor = false, isSuperadmin = fal
 
         <section className="ai-stage" aria-label={t('ai.title')}>
           {showEmpty ? (
-            <AiEmptyState
-              onPick={pickSuggestion}
-              name={firstName(displayName) || undefined}
-            >
-              {composer}
-            </AiEmptyState>
+            <AiEmptyState onPick={pickSuggestion} name={firstName(displayName) || undefined} />
           ) : (
-            <>
-              <div className="ai-log" role="log" aria-live="polite" aria-busy={loading || sending}>
-                {loading ? <p className="ai-status">{t('ai.loading')}</p> : null}
+            <div className="ai-log" role="log" aria-live="polite" aria-busy={loading || sending}>
+              {loading ? <p className="ai-status">{t('ai.loading')}</p> : null}
 
-                {!loading &&
-                  messages.map((message) => {
-                    const tierConfig =
-                      (message.tier &&
-                        (tiers.find((tier) => tier.id === message.tier) ??
-                          FALLBACK_TIERS.find((tier) => tier.id === message.tier))) ||
-                      null
-                    return (
-                      <div
-                        key={message.id}
-                        className={`ai-message ai-message-${message.role}`}
-                      >
-                        {message.role === 'assistant' ? (
-                          <span className="ai-avatar" aria-hidden="true">
-                            <img src="/kaze-mark.png" alt="" className="ai-avatar-mark" />
-                          </span>
-                        ) : null}
-                        <div className="ai-message-body">
-                          {message.role === 'assistant' ? (
-                            <div className="ai-message-role">
-                              <span>{t('ai.assistant')}</span>
-                              {message.tier ? (
-                                <span className="ai-tier-tag">
-                                  {tierConfig
-                                    ? tierDisplayName(tierConfig)
-                                    : tierDisplayName({ id: message.tier })}
-                                </span>
-                              ) : null}
-                            </div>
-                          ) : (
-                            <span className="sr-only">{t('ai.you')}</span>
-                          )}
-                          {message.role === 'user' ? (
-                            <div className="ai-bubble">{message.content}</div>
-                          ) : (
-                            <div className="ai-bubble">{renderRich(message.content)}</div>
-                          )}
-                        </div>
-                      </div>
-                    )
-                  })}
-
-                {sending ? (
-                  <div className="ai-message ai-message-assistant">
-                    <span className="ai-avatar" aria-hidden="true">
-                      <img src="/kaze-mark.png" alt="" className="ai-avatar-mark" />
-                    </span>
-                    <div className="ai-message-body">
-                      <div className="ai-message-role">
-                        <span>{t('ai.assistant')}</span>
-                        {resolvedTier ? (
-                          <span className="ai-tier-tag">{tierDisplayName(resolvedTier)}</span>
-                        ) : null}
-                      </div>
-                      <div className="ai-bubble ai-typing" role="status">
-                        <span className="ai-typing-dots" aria-hidden="true">
-                          <span />
-                          <span />
-                          <span />
+              {!loading &&
+                messages.map((message) => {
+                  const tierConfig =
+                    (message.tier &&
+                      (tiers.find((tier) => tier.id === message.tier) ??
+                        FALLBACK_TIERS.find((tier) => tier.id === message.tier))) ||
+                    null
+                  return (
+                    <div
+                      key={message.id}
+                      className={`ai-message ai-message-${message.role}`}
+                    >
+                      {message.role === 'assistant' ? (
+                        <span className="ai-avatar" aria-hidden="true">
+                          <img src="/kaze-mark.png" alt="" className="ai-avatar-mark" />
                         </span>
-                        <span className="sr-only">{t('ai.sending')}</span>
+                      ) : null}
+                      <div className="ai-message-body">
+                        {message.role === 'assistant' ? (
+                          <div className="ai-message-role">
+                            <span>{t('ai.assistant')}</span>
+                            {message.tier ? (
+                              <span className="ai-tier-tag">
+                                {tierConfig
+                                  ? tierDisplayName(tierConfig)
+                                  : tierDisplayName({ id: message.tier })}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <span className="sr-only">{t('ai.you')}</span>
+                        )}
+                        {message.role === 'user' ? (
+                          <div className="ai-bubble">{message.content}</div>
+                        ) : (
+                          <div className="ai-bubble">{renderRich(message.content)}</div>
+                        )}
                       </div>
                     </div>
+                  )
+                })}
+
+              {sending ? (
+                <div className="ai-message ai-message-assistant">
+                  <span className="ai-avatar" aria-hidden="true">
+                    <img src="/kaze-mark.png" alt="" className="ai-avatar-mark" />
+                  </span>
+                  <div className="ai-message-body">
+                    <div className="ai-message-role">
+                      <span>{t('ai.assistant')}</span>
+                      {resolvedTier ? (
+                        <span className="ai-tier-tag">{tierDisplayName(resolvedTier)}</span>
+                      ) : null}
+                    </div>
+                    <div className="ai-bubble ai-typing" role="status">
+                      <span className="ai-typing-dots" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                      <span className="sr-only">{t('ai.sending')}</span>
+                    </div>
                   </div>
-                ) : null}
+                </div>
+              ) : null}
 
-                <div ref={endRef} />
-              </div>
-
-              <div className="ai-dock">{composer}</div>
-            </>
+              <div ref={endRef} />
+            </div>
           )}
+
+          <div className="ai-dock">{composer}</div>
         </section>
       </main>
     </div>

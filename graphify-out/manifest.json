@@ -140,9 +140,9 @@
     "semantic_hash": ""
   },
   "src/style.css": {
-    "mtime": 1798254332.6591508,
-    "seen": 1798254353.1754198,
-    "ast_hash": "a3c8a10b0f5a763a20b5ba1a3c01ec42",
+    "mtime": 1798254821.7211692,
+    "seen": 1798254829.2037718,
+    "ast_hash": "d2bd7bfff3955a1772cf57773daa7555",
     "semantic_hash": ""
   },
   "src/vite-env.d.ts": {
@@ -1784,21 +1784,21 @@
     "semantic_hash": ""
   },
   "scripts/check-ai-chat.tsx": {
-    "mtime": 1798254341.5303953,
-    "seen": 1798254353.175376,
-    "ast_hash": "ea200aea7a4eb9e1f14bc549e9f5eacc",
+    "mtime": 1798254765.2871125,
+    "seen": 1798254829.203728,
+    "ast_hash": "4142a9880c6efa61d904e86620a95cc0",
     "semantic_hash": ""
   },
   "src/pages/AiChat.tsx": {
-    "mtime": 1798254324.2673976,
-    "seen": 1798254353.175414,
-    "ast_hash": "4be49b8e606b3c9e997e384ddbb890fa",
+    "mtime": 1798254722.3051748,
+    "seen": 1798254829.203766,
+    "ast_hash": "d4561eb615601ec4da0bf24c3e3a0792",
     "semantic_hash": ""
   },
   "supabase/functions/ai-chat/index.ts": {
-    "mtime": 1798210639.7879415,
-    "seen": 1798210810.0127842,
-    "ast_hash": "459f516f814f00cf44ac0115f9582e1f",
+    "mtime": 1798254725.790435,
+    "seen": 1798254829.203774,
+    "ast_hash": "9ff0866f51a34948040de2cb370e495a",
     "semantic_hash": ""
   },
   "supabase/migrations/20261225000000_ai_chat.sql": {
@@ -1850,9 +1850,9 @@
     "semantic_hash": ""
   },
   "scripts/check-ai-edge.ts": {
-    "mtime": 1798210708.3820906,
-    "seen": 1798210810.012738,
-    "ast_hash": "874366dd1ccfc5b68048f6562bb90d59",
+    "mtime": 1798254760.3149986,
+    "seen": 1798254829.203729,
+    "ast_hash": "f7e44f15990f1be49b02ce8805a2ad69",
     "semantic_hash": ""
   },
   "supabase/migrations/20261225000001_ai_tiers.sql": {
