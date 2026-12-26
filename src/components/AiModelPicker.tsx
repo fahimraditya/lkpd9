@@ -90,6 +90,7 @@ export function AiModelPicker({
   const selected = tiers.find((tier) => tier.id === value)
   const selectedLabel =
     value === 'auto' || !selected ? t('ai.modelAuto') : tierDisplayName(selected)
+  const selectedTierClass = value !== 'auto' && selected ? ` is-tier-${selected.id}` : ''
 
   const needle = query.trim().toLowerCase()
   const filtered = useMemo(() => {
@@ -133,7 +134,7 @@ export function AiModelPicker({
     >
       <button
         type="button"
-        className="ai-model-trigger"
+        className={`ai-model-trigger${selectedTierClass}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t('ai.modelLabel')}
@@ -197,7 +198,7 @@ export function AiModelPicker({
                   type="button"
                   role="option"
                   aria-selected={active}
-                  className={`ai-model-option${blocked ? ' is-disabled' : ''}`}
+                  className={`ai-model-option is-tier-${tier.id}${blocked ? ' is-disabled' : ''}`}
                   disabled={blocked}
                   onClick={() => choose(tier.id)}
                 >

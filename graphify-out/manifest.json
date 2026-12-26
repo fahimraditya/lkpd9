@@ -140,9 +140,9 @@
     "semantic_hash": ""
   },
   "src/style.css": {
-    "mtime": 1798210691.6867094,
-    "seen": 1798210810.012782,
-    "ast_hash": "10648679aab9ea9ad2ee0533777a7f42",
+    "mtime": 1798253624.0836046,
+    "seen": 1798253642.270526,
+    "ast_hash": "78ee11ed6489fc7c5f6409fee9ef0d6f",
     "semantic_hash": ""
   },
   "src/vite-env.d.ts": {
@@ -1502,9 +1502,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798210800.4652956,
-    "seen": 1798210810.0130281,
-    "ast_hash": "ac384fe73ebfb67b73f634390a9c3327",
+    "mtime": 1798211244.7616162,
+    "seen": 1798253642.270773,
+    "ast_hash": "4df1e20bd285a4f0feeab598428193ca",
     "semantic_hash": ""
   },
   "index.html": {
@@ -1784,9 +1784,9 @@
     "semantic_hash": ""
   },
   "scripts/check-ai-chat.tsx": {
-    "mtime": 1798210717.201403,
-    "seen": 1798210810.012736,
-    "ast_hash": "38ee8847f01df32ce9f7696f511b9729",
+    "mtime": 1798253631.1440601,
+    "seen": 1798253642.2704809,
+    "ast_hash": "54d74bcb645cbb7b1ac3d85a0c8609bb",
     "semantic_hash": ""
   },
   "src/pages/AiChat.tsx": {
@@ -1862,9 +1862,9 @@
     "semantic_hash": ""
   },
   "src/components/AiModelPicker.tsx": {
-    "mtime": 1798210677.5060446,
-    "seen": 1798210810.0127501,
-    "ast_hash": "669ae5a527cd9c05155626015ce8a9f2",
+    "mtime": 1798253603.7594705,
+    "seen": 1798253642.270493,
+    "ast_hash": "aa02b72e6afd14406838bee0278389bd",
     "semantic_hash": ""
   },
   "src/components/AiSidebar.tsx": {

@@ -1,9 +1,14 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Shell } from '../src/components/Shell'
 import { AiChat, AiEmptyState } from '../src/pages/AiChat'
 import { AiSidebar } from '../src/components/AiSidebar'
-import { FALLBACK_TIERS, KAZE_NAMES, tierDisplayName } from '../src/components/AiModelPicker'
+import {
+  AiModelPicker,
+  FALLBACK_TIERS,
+  KAZE_NAMES,
+  tierDisplayName,
+} from '../src/components/AiModelPicker'
 
 const html = renderToStaticMarkup(<AiChat />)
 const empty = renderToStaticMarkup(<AiEmptyState onPick={() => {}} />)
@@ -40,6 +45,20 @@ const shell = renderToStaticMarkup(
 const tierNames = FALLBACK_TIERS.map((tier) => tier.id)
 const tierLabels = FALLBACK_TIERS.map(tierDisplayName)
 const hiddenModelText = /GPT-OSS|Gemini|Cloudflare|Google|gemini-|gpt-oss|@cf\//i
+const pickerTempest = renderToStaticMarkup(
+  <AiModelPicker
+    value="tempest"
+    tiers={FALLBACK_TIERS}
+    tempestLimit={10}
+    tempestRemaining={5}
+    onChange={() => {}}
+  />,
+)
+const pickerSource = readFileSync(
+  new URL('../src/components/AiModelPicker.tsx', import.meta.url),
+  'utf8',
+)
+const aiStyleSource = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8')
 
 const checks: [string, boolean][] = [
   ['AI page has a heading', html.includes('AI Assistant')],
@@ -105,6 +124,23 @@ const checks: [string, boolean][] = [
   ['AI page does not render markdown as HTML', !html.includes('dangerouslySetInnerHTML')],
   ['sidebar links to the AI Assistant', shell.includes('href="#/ai"') && shell.includes('data-nav="ai"')],
   ['sidebar marks the AI Assistant as current', shell.includes('aria-current="page"')],
+  [
+    'model picker marks each tier for quality-based hover effects',
+    pickerTempest.includes('ai-model-trigger is-tier-tempest') &&
+      pickerSource.includes('is-tier-${selected.id}') &&
+      pickerSource.includes('is-tier-${tier.id}'),
+  ],
+  [
+    'tier effects escalate to an animated gold shimmer and respect reduced motion',
+    aiStyleSource.includes('.ai-model-option.is-tier-breeze') &&
+      aiStyleSource.includes('.ai-model-option.is-tier-gale') &&
+      aiStyleSource.includes('.ai-model-option.is-tier-tempest') &&
+      aiStyleSource.includes('@keyframes ai-tier-sheen') &&
+      aiStyleSource.includes('mask-composite: exclude') &&
+      /prefers-reduced-motion: reduce[\s\S]*\.ai-model-option::before\s*\{\s*display: none;/.test(
+        aiStyleSource,
+      ),
+  ],
 ]
 
 let failed = 0

@@ -6017,6 +6017,44 @@ body {
   cursor: default;
 }
 
+.ai-model-trigger.is-tier-breeze {
+  border-color: color-mix(in srgb, var(--blue) 30%, var(--line));
+}
+
+.ai-model-trigger.is-tier-gale {
+  border-color: color-mix(in srgb, var(--blue) 42%, var(--line));
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--blue) 12%, var(--surface)),
+    color-mix(in srgb, var(--plum) 10%, var(--surface))
+  );
+}
+
+.ai-model-trigger.is-tier-tempest {
+  border-color: color-mix(in srgb, var(--gold-dark) 68%, var(--line));
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--gold) 16%, var(--surface)),
+    color-mix(in srgb, var(--gold-dark) 12%, var(--surface))
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent),
+    0 4px 14px -8px color-mix(in srgb, var(--gold-dark) 65%, transparent);
+}
+
+.ai-model-trigger.is-tier-tempest:hover:not(:disabled),
+.ai-model-picker.is-open .ai-model-trigger.is-tier-tempest {
+  border-color: color-mix(in srgb, var(--gold-dark) 82%, var(--line));
+  background: linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--gold) 18%, var(--surface)),
+      color-mix(in srgb, #fff3c4 30%, var(--surface)) 50%,
+      color-mix(in srgb, var(--gold-dark) 18%, var(--surface))
+    )
+    100% 0 / 300% 100%;
+  animation: ai-tier-sheen 2.8s ease-in-out infinite;
+}
+
 .ai-model-trigger-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6057,6 +6095,9 @@ body {
 }
 
 .ai-model-option {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -6067,10 +6108,13 @@ body {
   background: transparent;
   color: var(--ink);
   text-align: left;
-  transition: background-color var(--dur-fast) var(--ease-standard);
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-med) var(--ease-standard);
 }
 
-.ai-model-option:hover:not(:disabled) {
+.ai-model-option:hover:not(:disabled),
+.ai-model-option:focus-visible:not(:disabled) {
   background: color-mix(in srgb, var(--tint) 60%, transparent);
 }
 
@@ -6081,6 +6125,120 @@ body {
 .ai-model-option.is-disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* Tier quality: subtle Breeze, richer Gale, gold Tempest on hover/focus/selected */
+.ai-model-option.is-tier-breeze {
+  --tier-shine: color-mix(in srgb, var(--blue) 55%, white);
+}
+
+.ai-model-option.is-tier-gale {
+  --tier-shine: color-mix(in srgb, var(--plum) 35%, white);
+}
+
+.ai-model-option.is-tier-tempest {
+  --tier-shine: #fff3c4;
+}
+
+.ai-model-option.is-tier-breeze:is(:hover, :focus-visible, [aria-selected='true']):not(:disabled) {
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--blue) 10%, var(--surface)),
+    color-mix(in srgb, var(--tint) 55%, var(--surface))
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 32%, var(--line));
+}
+
+.ai-model-option.is-tier-gale:is(:hover, :focus-visible, [aria-selected='true']):not(:disabled) {
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--blue) 16%, var(--surface)),
+    color-mix(in srgb, var(--plum) 14%, var(--surface)) 55%,
+    color-mix(in srgb, var(--blue) 8%, var(--surface))
+  );
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--blue) 44%, transparent),
+    0 8px 20px -12px color-mix(in srgb, var(--plum) 55%, transparent);
+}
+
+.ai-model-option.is-tier-tempest:is(:hover, :focus-visible, [aria-selected='true']):not(:disabled) {
+  background:
+    radial-gradient(
+      120% 160% at 0% 0%,
+      color-mix(in srgb, #ffc82c 18%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--gold) 22%, var(--surface)),
+      color-mix(in srgb, #f6e2a8 24%, var(--surface)) 50%,
+      color-mix(in srgb, var(--gold-dark) 18%, var(--surface))
+    );
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--gold-dark) 78%, transparent),
+    0 10px 26px -12px color-mix(in srgb, var(--gold-dark) 75%, transparent);
+}
+
+.ai-model-option.is-tier-tempest:is(:hover, :focus-visible, [aria-selected='true']):not(:disabled)
+  .ai-model-glyph {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--gold) 70%, transparent));
+}
+
+.ai-model-option.is-tier-tempest[aria-selected='true']:not(:disabled) .ai-model-check {
+  color: color-mix(in srgb, var(--gold-dark) 85%, var(--ink));
+}
+
+.ai-model-option.is-tier-breeze::before,
+.ai-model-option.is-tier-gale::before,
+.ai-model-option.is-tier-tempest::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+      110deg,
+      transparent 38%,
+      var(--tier-shine) 50%,
+      transparent 62%
+    )
+    100% 0 / 300% 100% no-repeat;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-med) var(--ease-standard);
+}
+
+.ai-model-option.is-tier-breeze[aria-selected='true']:not(:disabled)::before,
+.ai-model-option.is-tier-gale[aria-selected='true']:not(:disabled)::before,
+.ai-model-option.is-tier-tempest[aria-selected='true']:not(:disabled)::before {
+  opacity: 0.55;
+}
+
+.ai-model-option.is-tier-breeze:is(:hover, :focus-visible):not(:disabled)::before,
+.ai-model-option.is-tier-gale:is(:hover, :focus-visible):not(:disabled)::before,
+.ai-model-option.is-tier-tempest:is(:hover, :focus-visible):not(:disabled)::before {
+  opacity: 1;
+  animation: ai-tier-sheen 2.6s ease-in-out infinite;
+}
+
+@keyframes ai-tier-sheen {
+  0% {
+    background-position: 100% 0;
+  }
+
+  60%,
+  100% {
+    background-position: 0 0;
+  }
 }
 
 .ai-model-glyph {
@@ -6268,5 +6426,13 @@ body {
   .ai-sidebar,
   .ai-session-actions {
     transition: none;
+  }
+
+  .ai-model-option::before {
+    display: none;
+  }
+
+  .ai-model-trigger.is-tier-tempest {
+    animation: none !important;
   }
 }
